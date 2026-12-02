@@ -21,7 +21,13 @@ import OrdersAdmin from './admin/OrdersAdmin';
 import CustomersAdmin from './admin/CustomersAdmin';
 import CouponsAdmin from './admin/CouponsAdmin';
 import MessagesAdmin from './admin/MessagesAdmin';
+import ReviewsAdmin from './admin/ReviewsAdmin';
 import './styles/main.css';
+
+// Apply the saved storefront theme before the first paint, including direct admin routes.
+if (typeof window !== 'undefined') {
+  document.documentElement.dataset.theme = localStorage.getItem('gm-theme') || 'light';
+}
 function AdminGuard({ children }) {
     const { adminSession } = useStore();
     return adminSession?.role === 'admin' ? children : <Navigate to="/admin/login" replace/>;
@@ -49,6 +55,7 @@ function StoreRoutes() {
       <Route path="customers" element={<CustomersAdmin />}/>
       <Route path="coupons" element={<CouponsAdmin />}/>
       <Route path="messages" element={<MessagesAdmin />}/>
+      <Route path="reviews" element={<ReviewsAdmin />}/>
     </Route>
 
     <Route path="*" element={<Navigate to="/" replace/>}/>

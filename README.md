@@ -148,3 +148,12 @@ Before taking real orders, replace the demo storage and authentication with a se
 - A shared collection search entry point that opens the all-footwear collection with the search term applied.
 
 The appearance preference is saved in the current browser using `gm-theme`. It does not change customer/admin authentication or order storage.
+
+
+## V7 updates
+- Desktop department mega menus now open with a smooth fade/slide transition and animated chevron.
+- Customers can review each item from an order only after its status is marked **Delivered**. Reviews are publicly visible on the homepage and can be edited by the customer.
+- Admins can review and delete public customer reviews from **Admin → Customer Reviews**.
+- Expanded dark-theme contrast fixes for storefront forms, collection panels, product details, account pages and admin screens.
+
+Reviews and orders are still stored in browser LocalStorage in this demo build. A real public multi-customer store needs a shared backend/database and server-side authentication; LocalStorage data is not shared between visitors or devices.

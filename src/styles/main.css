@@ -7,8 +7,12 @@
 /* Department mega menus */
 .nav-department{height:100%;display:flex;align-items:center;position:relative}
 .nav-department-trigger{height:100%;padding:0 2px}
-.mega-menu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-42%);width:min(760px,calc(100vw - 64px));min-height:260px;background:#faf7f5;border:1px solid #dfd5d0;box-shadow:0 22px 45px #1d071522;z-index:40;grid-template-columns:1.1fr 1fr .9fr;gap:30px;padding:30px 32px;color:#2a0813}
-.nav-department:hover .mega-menu,.nav-department:focus-within .mega-menu{display:grid}
+.mega-menu{display:grid;position:absolute;top:100%;left:50%;width:min(760px,calc(100vw - 64px));min-height:260px;background:#faf7f5;border:1px solid #dfd5d0;box-shadow:0 22px 45px #1d071522;z-index:40;grid-template-columns:1.1fr 1fr .9fr;gap:30px;padding:30px 32px;color:#2a0813;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-42%,14px) scale(.985);transform-origin:top center;transition:opacity .24s ease,transform .38s cubic-bezier(.2,.75,.25,1),visibility .24s;will-change:opacity,transform}
+.nav-department:hover .mega-menu,.nav-department:focus-within .mega-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-42%,0) scale(1)}
+.nav-department-trigger svg{transition:transform .28s ease}
+.nav-department:hover .nav-department-trigger svg,.nav-department:focus-within .nav-department-trigger svg{transform:rotate(180deg)}
+.mega-menu-intro,.mega-menu-links,.mega-menu-note{transition:opacity .28s ease,transform .35s ease;opacity:.65;transform:translateY(8px)}
+.nav-department:hover .mega-menu-intro,.nav-department:hover .mega-menu-links,.nav-department:hover .mega-menu-note,.nav-department:focus-within .mega-menu-intro,.nav-department:focus-within .mega-menu-links,.nav-department:focus-within .mega-menu-note{opacity:1;transform:translateY(0)}
 .mega-menu-intro{padding-right:22px;border-right:1px solid #dfd5d0}
 .mega-menu-intro h3{font:700 27px var(--display);letter-spacing:-1px;margin:13px 0 8px}
 .mega-menu-intro p{font-size:11px;line-height:1.8;color:#75666a;max-width:210px;margin:0 0 18px}
@@ -36,8 +40,7 @@
 @media(max-width:700px){
  .nav-department{height:auto;width:100%;display:block}
  .nav-department-trigger{height:auto;width:100%;justify-content:space-between;padding:10px 0}
- .mega-menu{position:static;transform:none;width:100%;min-height:0;display:none;grid-template-columns:1fr 1fr;gap:15px;padding:15px;margin:5px 0 12px;box-shadow:none}
- .nav-department:hover .mega-menu,.nav-department:focus-within .mega-menu{display:grid}
+ .mega-menu{position:static;transform:none!important;width:100%;min-height:0;display:none;grid-template-columns:1fr 1fr;gap:15px;padding:15px;margin:5px 0 12px;box-shadow:none;opacity:1;visibility:visible;pointer-events:auto;transition:none}
  .mega-menu-intro{border-right:0;padding-right:0}
  .mega-menu-intro h3{font-size:20px}
  .mega-menu-note{display:none}
@@ -363,3 +366,194 @@ html[data-theme="dark"] .mobile-dock button:hover { color: #f2c77f; }
   .main-nav.open > a { display: flex; width: 100%; justify-content: space-between; padding: 15px 2px; font-size: 13px; }
   .main-nav.open .mega-menu { display: none; }
 }
+
+
+/* V7 — public verified reviews, admin moderation and complete dark-surface contrast. */
+.account-order-wrap{border-bottom:1px solid var(--line)}
+.account-order-wrap .account-order{border:0}
+.order-review-area{padding:4px 0 24px}
+.review-invite{font-size:12px;color:var(--muted);margin:8px 0 14px}
+.customer-review-card{background:var(--surface-card);border:1px solid var(--line);padding:18px 20px;margin:12px 0;max-width:760px}
+.customer-review-top,.admin-review-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.customer-review-top>div,.admin-review-heading>div{display:grid;gap:5px}
+.customer-review-top b,.admin-review-heading b{font-size:13px}
+.customer-review-top small,.admin-review-heading small{font-size:10px;color:var(--muted)}
+.review-published,.verified-review-label{font:9px var(--mono);letter-spacing:.7px;color:#4e9368}
+.customer-review-card>.stars{margin:14px 0 8px}
+.customer-review-card>p,.admin-review-card>p{font-size:12px;line-height:1.75;color:var(--muted)}
+.customer-review-form{display:grid;gap:11px;margin-top:14px}
+.customer-review-form label{font-size:10px;font-weight:700;display:grid;gap:7px}
+.customer-review-form input,.customer-review-form textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:11px;font-size:12px;outline-color:#a47739}
+.rating-picker{display:flex;gap:5px}
+.rating-picker button{border:0;background:transparent;color:#b9a9a6;font-size:25px;padding:0 2px;transition:transform .18s,color .18s}
+.rating-picker button.selected{color:#b17a22}
+.rating-picker button:hover{transform:translateY(-2px)}
+.review-form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.customer-review-form>small{font-size:9px;color:var(--muted)}
+.reviews-empty-public{padding:30px;background:var(--surface-card);border:1px solid var(--line);max-width:560px}
+.reviews-empty-public h3{font:700 20px var(--display);margin:12px 0 6px}
+.reviews-empty-public p{font-size:12px;line-height:1.7;color:var(--muted)}
+.reviews-empty-public a{font-size:11px;font-weight:700;border-bottom:1px solid #b17a22;padding-bottom:4px}
+.review-grid article h3{font:700 15px var(--display);margin:13px 0 -10px}
+.review-count{font:9px var(--mono);letter-spacing:1px;color:var(--muted)}
+.admin-review-list{display:grid;gap:13px}
+.admin-review-card{background:var(--surface-card);border:1px solid var(--line);padding:20px 22px}
+.admin-review-heading{margin-bottom:13px}
+.admin-delete-review{display:flex;align-items:center;gap:7px;border:1px solid #d8bfc2;background:transparent;color:#a13d4d;padding:9px 12px;font-size:10px;font-weight:700}
+.admin-delete-review:hover{background:#a13d4d;color:white}
+.admin-review-card .stars{display:flex;gap:3px;color:#b17a22}
+.admin-review-card h3{font:700 16px var(--display);margin:10px 0 0}
+.admin-empty-reviews{padding:45px 20px;text-align:center;border:1px dashed var(--line);color:var(--muted)}
+.admin-empty-reviews h3{color:var(--ink);font:700 19px var(--display);margin:12px 0 5px}
+.admin-empty-reviews p{font-size:11px}
+
+/* Dark theme: replace remaining hard-coded dark text and pale panels with theme tokens. */
+html[data-theme="dark"] .utility{background:#0e060a}
+html[data-theme="dark"] .promo-ribbon{color:#241018}
+html[data-theme="dark"] .ticker{background:#34212a;color:#f2e5e4}
+html[data-theme="dark"] .collection-band,
+html[data-theme="dark"] .craft-section,
+html[data-theme="dark"] .contact-intro,
+html[data-theme="dark"] .contact-note,
+html[data-theme="dark"] .account-stats article,
+html[data-theme="dark"] .admin-category-preview,
+html[data-theme="dark"] .admin-sidebar,
+html[data-theme="dark"] .admin-top{background:var(--surface-soft);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .contact-intro h1,
+html[data-theme="dark"] .contact-details article b,
+html[data-theme="dark"] .contact-note h3,
+html[data-theme="dark"] .contact-form h2,
+html[data-theme="dark"] .sale-heading h2,
+html[data-theme="dark"] .craft-copy h2,
+html[data-theme="dark"] .feature-copy h2,
+html[data-theme="dark"] .account-stats b,
+html[data-theme="dark"] .admin-category-preview b,
+html[data-theme="dark"] .admin-review-card h3,
+html[data-theme="dark"] .order-detail-modal h3{color:var(--ink)}
+html[data-theme="dark"] .contact-intro>p:last-child,
+html[data-theme="dark"] .contact-details article a,
+html[data-theme="dark"] .contact-details article span,
+html[data-theme="dark"] .contact-note p,
+html[data-theme="dark"] .contact-success,
+html[data-theme="dark"] .craft-copy>p,
+html[data-theme="dark"] .craft-points small,
+html[data-theme="dark"] .feature-copy>p,
+html[data-theme="dark"] .promise-grid p,
+html[data-theme="dark"] .customer-review-card>p,
+html[data-theme="dark"] .admin-review-card>p{color:var(--ink-soft)}
+html[data-theme="dark"] .contact-form input,
+html[data-theme="dark"] .contact-form select,
+html[data-theme="dark"] .contact-form textarea,
+html[data-theme="dark"] .checkout-page input,
+html[data-theme="dark"] .checkout-page select,
+html[data-theme="dark"] .checkout-page textarea,
+html[data-theme="dark"] .auth-form input,
+html[data-theme="dark"] .order-status-editor select{background:var(--surface-card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .contact-success{background:#183126}
+html[data-theme="dark"] .contact-form label,
+html[data-theme="dark"] .checkout-page label,
+html[data-theme="dark"] .auth-form label{color:var(--ink)}
+html[data-theme="dark"] .product-tag{background:#291720;color:var(--ink)}
+html[data-theme="dark"] .btn-light{background:#39232d;color:#f4e9e8;border-color:#624653}
+html[data-theme="dark"] .mega-menu{background:#21131a;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .mega-menu-intro p{color:var(--ink-soft)}
+html[data-theme="dark"] .mega-menu-note{background:#34212a}
+html[data-theme="dark"] .mega-menu-note>b{color:#f4e9e8}
+html[data-theme="dark"] .mega-menu-links>a{border-color:var(--line)}
+html[data-theme="dark"] .admin-review-card,
+html[data-theme="dark"] .customer-review-card,
+html[data-theme="dark"] .reviews-empty-public{background:var(--surface-card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .admin-sidebar a,
+html[data-theme="dark"] .admin-sidebar button,
+html[data-theme="dark"] .admin-top{color:var(--ink)}
+html[data-theme="dark"] .admin-sidebar a.active{background:#4b2938;color:#f4e9e8}
+html[data-theme="dark"] .admin-table-wrap table,
+html[data-theme="dark"] .admin-table-wrap th,
+html[data-theme="dark"] .admin-table-wrap td{color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .admin-table-wrap th{background:#291720}
+html[data-theme="dark"] .admin-table-wrap td{background:var(--surface-card)}
+html[data-theme="dark"] .account-order,
+html[data-theme="dark"] .account-order-wrap{border-color:var(--line)}
+html[data-theme="dark"] .account-order b,
+html[data-theme="dark"] .account-order small{color:var(--ink-soft)}
+html[data-theme="dark"] .detail-copy h1,
+html[data-theme="dark"] .detail-copy .detail-price,
+html[data-theme="dark"] .detail-copy .size-head,
+html[data-theme="dark"] .detail-copy .detail-spec b{color:var(--ink)}
+html[data-theme="dark"] .detail-copy .detail-description,
+html[data-theme="dark"] .detail-copy .detail-color,
+html[data-theme="dark"] .detail-copy .service-list{color:var(--ink-soft)}
+html[data-theme="dark"] .size-grid button,
+html[data-theme="dark"] .qty{background:var(--surface-card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .auth-tabs{border-color:var(--line)}
+html[data-theme="dark"] .auth-tabs button{color:var(--ink-soft)}
+html[data-theme="dark"] .auth-tabs button.active{color:var(--ink);border-color:#d4a45d}
+html[data-theme="dark"] .order-summary,
+html[data-theme="dark"] .bag-item,
+html[data-theme="dark"] .bag-summary,
+html[data-theme="dark"] .checkout-summary{background:var(--surface-soft);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .admin-page-title p,
+html[data-theme="dark"] .admin-content p{color:var(--ink-soft)}
+@media(max-width:700px){.customer-review-card{padding:15px}.admin-review-card{padding:16px}.admin-review-heading{flex-direction:column}.admin-delete-review{align-self:flex-start}.review-invite{line-height:1.6}}
+html[data-theme="dark"] .product-meta strong,
+html[data-theme="dark"] .product-meta h3,
+html[data-theme="dark"] .detail-spec span,
+html[data-theme="dark"] .detail-spec b,
+html[data-theme="dark"] .size-head b,
+html[data-theme="dark"] .size-head a,
+html[data-theme="dark"] .bag-item h3,
+html[data-theme="dark"] .bag-item b,
+html[data-theme="dark"] .order-summary h3,
+html[data-theme="dark"] .order-summary b,
+html[data-theme="dark"] .order-summary span,
+html[data-theme="dark"] .auth-form h1,
+html[data-theme="dark"] .auth-form p,
+html[data-theme="dark"] .page-heading p,
+html[data-theme="dark"] .collection-hero h1,
+html[data-theme="dark"] .collection-hero p,
+html[data-theme="dark"] .filter-row a,
+html[data-theme="dark"] .filter-row span,
+html[data-theme="dark"] .sort-tools label,
+html[data-theme="dark"] .sort-tools select,
+html[data-theme="dark"] .admin-form h2,
+html[data-theme="dark"] .admin-form label,
+html[data-theme="dark"] .admin-panel h2,
+html[data-theme="dark"] .admin-row b,
+html[data-theme="dark"] .department-stat,
+html[data-theme="dark"] .department-stat b,
+html[data-theme="dark"] .table-panel td,
+html[data-theme="dark"] .table-panel th,
+html[data-theme="dark"] .coupon-card,
+html[data-theme="dark"] .message-card,
+html[data-theme="dark"] .admin-page-title h1 { color:var(--ink); }
+html[data-theme="dark"] .admin-form,
+html[data-theme="dark"] .metric-grid>div,
+html[data-theme="dark"] .admin-panel,
+html[data-theme="dark"] .order-summary,
+html[data-theme="dark"] .bag-item,
+html[data-theme="dark"] .auth-form,
+html[data-theme="dark"] .customer-review-card { background:var(--surface-card);border-color:var(--line); }
+html[data-theme="dark"] .admin-row,
+html[data-theme="dark"] .department-stat,
+html[data-theme="dark"] .table-panel td { border-color:var(--line); }
+html[data-theme="dark"] .admin-row small,
+html[data-theme="dark"] .metric-grid small,
+html[data-theme="dark"] .metric-grid span,
+html[data-theme="dark"] .cell-sub,
+html[data-theme="dark"] .account-stats span,
+html[data-theme="dark"] .account-order small,
+html[data-theme="dark"] .sku,
+html[data-theme="dark"] .product-meta small,
+html[data-theme="dark"] .product-meta p { color:var(--ink-soft); }
+html[data-theme="dark"] .sort-tools input,
+html[data-theme="dark"] .sort-tools select,
+html[data-theme="dark"] .admin-form input,
+html[data-theme="dark"] .admin-form select,
+html[data-theme="dark"] .admin-form textarea,
+html[data-theme="dark"] .table-panel select { background:var(--surface);color:var(--ink);border-color:var(--line); }
+html[data-theme="dark"] .collection-band .product-card,
+html[data-theme="dark"] .review-grid article { color:var(--ink); }
+html[data-theme="dark"] .collection-band .product-meta h3,
+html[data-theme="dark"] .review-grid blockquote,
+html[data-theme="dark"] .review-grid b { color:var(--ink); }
+html[data-theme="dark"] .review-grid small { color:var(--ink-soft); }

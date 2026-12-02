@@ -10,6 +10,7 @@ import Button from '../components/Button';
 import { ArrowRight } from '../components/Icons';
 export default function Home() {
     const { db } = useStore();
+    const publicReviews = (db.reviews || []).filter(review => review.body && review.rating).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
     const navigate = useNavigate();
     const [activeSlide, setActiveSlide] = useState(0);
     const featuredProducts = db.products.slice(0, 4);
@@ -148,12 +149,12 @@ export default function Home() {
 
     <section className="review-section">
       <div className="wrap">
-        <SectionHeading eyebrow="VERIFIED BUYERS" title="Client Notes from the Atelier" copy="A few words from those who wear our work."/>
-        <div className="review-grid">
-          <article><div className="stars">★★★★★</div><blockquote>“The box calfskin broke in after two wears. Cleanest Goodyear welt stitching in my collection.”</blockquote><b>Hamza Siddiqui</b><small>Lahore Wholecut Oxford · UK 9</small></article>
-          <article><div className="stars">★★★★★</div><blockquote>“Wore these for a 10-hour conference day without any heel pinch. Worth every dollar.”</blockquote><b>Ayesha Malik</b><small>Saddle Calf Slingback · EU 38</small></article>
-          <article><div className="stars">★★★★★</div><blockquote>“Bought the kids brogues for a family wedding. Supple leather and zero scuffs after hours of running.”</blockquote><b>Bilal Qureshi</b><small>Junior Heritage Brogue · UK 1</small></article>
-        </div>
+        <SectionHeading eyebrow="VERIFIED BUYERS" title="Client Notes from the Atelier" copy="Honest experiences shared by customers after their orders were delivered."/>
+        {publicReviews.length ? <div className="review-grid">{publicReviews.map(review => <article key={review.id}>
+          <div className="stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</div>
+          <h3>{review.title}</h3><blockquote>“{review.body}”</blockquote><b>{review.customerName}</b>
+          <small>{review.productName} · <span className="verified-review-label">VERIFIED PURCHASE</span></small>
+        </article>)}</div> : <div className="reviews-empty-public"><div className="stars">★★★★★</div><h3>Be the first to share your experience.</h3><p>Once your order is delivered, you can leave a review from your customer account.</p><a href="/account">Visit your account ↗</a></div>}
       </div>
     </section>
 
