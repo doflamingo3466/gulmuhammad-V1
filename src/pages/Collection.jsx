@@ -10,7 +10,7 @@ export default function Collection() {
     const { db } = useStore();
     const [cat, setCat] = useState('All');
     const [sort, setSort] = useState('Featured');
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(searchParams.get('q') || '');
     const nav = useNavigate();
     const title = department === 'all' ? 'The Footwear Collection' : `${department[0].toUpperCase() + department.slice(1)}'s Footwear`;
     const scopedProducts = db.products.filter(p => department === 'all' || p.department.toLowerCase() === department);

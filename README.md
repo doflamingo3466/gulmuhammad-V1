@@ -137,3 +137,14 @@ This is a front-end demonstration, not a production commerce backend:
 - There is no real payment gateway, server-side validation, inventory locking or email notification.
 
 Before taking real orders, replace the demo storage and authentication with a secure backend/database and server-side admin authorization.
+
+
+## V6 interface improvements
+
+- Mobile-first bottom navigation dock for Home, Shop, Search, Account and Bag, with active-page states and safe-area spacing.
+- Compact mobile header with a dedicated menu drawer and responsive search panel.
+- Persistent Light / Dark appearance switch. Dark mode uses a deep plum-burgundy palette with warm ivory text and amber accents, rather than simply inverting the existing burgundy theme.
+- Smooth anchor and route scrolling, subtle scroll-triggered section reveals, refined hover/tap feedback and reduced-motion accessibility support.
+- A shared collection search entry point that opens the all-footwear collection with the search term applied.
+
+The appearance preference is saved in the current browser using `gm-theme`. It does not change customer/admin authentication or order storage.
