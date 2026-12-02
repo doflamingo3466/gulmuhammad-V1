@@ -1,0 +1,167 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useStore } from '../context/StoreContext';
+import { departments } from '../data/products';
+import homeSlides from '../data/homeSlides';
+import images from '../data/images';
+import ProductCard from '../components/ProductCard';
+import SectionHeading from '../components/SectionHeading';
+import Button from '../components/Button';
+import { ArrowRight } from '../components/Icons';
+export default function Home() {
+    const { db } = useStore();
+    const navigate = useNavigate();
+    const [activeSlide, setActiveSlide] = useState(0);
+    const featuredProducts = db.products.slice(0, 4);
+    const activeHeroSlide = homeSlides.length ? homeSlides[activeSlide % homeSlides.length] : null;
+    // Move the hero image forward automatically; clear the timer when leaving the page.
+    useEffect(() => {
+        if (!homeSlides.length) return undefined;
+        const timer = window.setInterval(() => {
+            setActiveSlide(current => (current + 1) % homeSlides.length);
+        }, 5500);
+        return () => window.clearInterval(timer);
+    }, []);
+    function openProduct(product) {
+        navigate(`/product/${product.id}`);
+    }
+    return <div className="home-page">
+    <section className="hero">
+      <div className="hero-copy">
+        <span className="eyebrow light">AUTUMN / WINTER ATELIER — 2026</span>
+        <h1>Goodyear-Welted<br /><em>Leather,</em> Built for<br />Decades.</h1>
+        <p>From hand-burnished wholecut Oxfords to structured women's loafers and heritage youth dress shoes, every Gul Muhammad pair is lasted in full-grain calfskin.</p>
+        <div className="hero-actions">
+          <Button href="/collections/men" variant="amber" arrow>Shop Men's</Button>
+          <Button href="/about" variant="outline-light">Discover Our Craft</Button>
+        </div>
+        <div className="hero-stats">
+          <div><b>210+</b><span>HAND STEPS</span></div>
+          <div><b>100%</b><span>CALFSKIN</span></div>
+          <div><b>360°</b><span>RESOLEABLE</span></div>
+        </div>
+      </div>
+
+      {activeHeroSlide && <div className="hero-image hero-carousel">
+        <img key={activeHeroSlide.image} src={activeHeroSlide.image} alt={activeHeroSlide.alt || activeHeroSlide.label}/>
+        <div className="hero-image-note">
+          <span>{activeHeroSlide.number}</span>
+          <b>{activeHeroSlide.label}</b>
+        </div>
+        <div className="hero-slide-controls" aria-label="Hero slides">
+          {homeSlides.map((slide, index) => <button key={`${slide.number}-${slide.image}`} type="button" className={activeSlide === index ? 'active' : ''} onClick={() => setActiveSlide(index)} aria-label={`Show slide ${index + 1}`}/>)}
+        </div>
+      </div>}
+      <div className="hero-side-label">GUL MUHAMMAD · HANDCRAFTED SINCE 1968</div>
+    </section>
+
+    <div className="ticker">
+      <span>FULL-GRAIN CALFSKIN</span><i>✳</i>
+      <span>GOODYEAR WELTED</span><i>✳</i>
+      <span>MADE TO LAST</span><i>✳</i>
+      <span>CRAFTED WITH INTENTION</span><i>✳</i>
+      <span>FULL-GRAIN CALFSKIN</span>
+    </div>
+
+    <section className="section departments wrap">
+      <SectionHeading eyebrow="SHOP BY DEPARTMENT" title="Tailored Leather for Every Generation" copy="A considered collection for every occasion, every age and every generation." link={{ href: '/collections/all', label: 'View all departments' }}/>
+      <div className="department-grid">
+        {departments.map((department, index) => <article className={`department-card dept-${index}`} key={department.name}>
+          <img src={department.image} alt={`${department.name} footwear`}/>
+          <div className="department-overlay">
+            <small>{department.count} · 0{index + 1}</small>
+            <h3>{department.name === 'Kids' ? "Children's Footwear" : `${department.name}'s Footwear`}</h3>
+            <p>{department.desc}</p>
+            <a href={`/collections/${department.name.toLowerCase()}`}>{department.cta} <ArrowRight size={16}/></a>
+          </div>
+        </article>)}
+      </div>
+    </section>
+
+    <section className="section collection-band">
+      <div className="wrap">
+        <SectionHeading eyebrow="SIGNATURE SILHOUETTES" title="The Heritage Formal Edit" copy="The pairs that define our atelier. Built slowly, worn for years." link={{ href: '/collections/all', label: 'Explore all pairs' }}/>
+        <div className="filter-row">
+          <span>01 — SIGNATURE COLLECTION</span>
+          <div>
+            <a href="/collections/men">Oxfords</a>
+            <a href="/collections/men">Monks</a>
+            <a href="/collections/men">Loafers</a>
+            <a href="/collections/men">Derbies</a>
+          </div>
+        </div>
+        <div className="product-grid">
+          {featuredProducts.map(product => <ProductCard key={product.id} product={product} onOpen={openProduct}/>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="craft-section">
+      <div className="craft-photo">
+        <img src={images.craftsmanship} alt="Atelier craftsmanship"/>
+        <span>THE ATELIER · LAHORE</span>
+      </div>
+      <div className="craft-copy">
+        <span className="eyebrow">INSIDE THE ATELIER</span>
+        <h2>Stitched by Hand.<br /><em>Molded to Your Stride.</em></h2>
+        <p>Every Gul Muhammad dress shoe rests on a vegetable-tanned oak-bark sole filled with natural Portuguese cork. Over weeks of wear, the footbed forms a custom impression of your arch.</p>
+        <div className="craft-points">
+          <div><b>01</b><span><strong>Full-Grain Calfskin</strong><small>Drum-dyed hides hand-burnished with carnauba wax for a deep, personal patina.</small></span></div>
+          <div><b>02</b><span><strong>Lifetime Resoling Service</strong><small>Return any Goodyear-welted pair to our workshop for full sole renewal.</small></span></div>
+          <div><b>03</b><span><strong>Made with Intention</strong><small>Careful lasting, hand-finishing and considered details at every step.</small></span></div>
+        </div>
+        <Button href="/craft" variant="dark" arrow>Explore Our Craft</Button>
+      </div>
+    </section>
+
+    <section className="section feature-split wrap">
+      <div className="feature-copy">
+        <span className="eyebrow">THE WOMEN'S ATELIER</span>
+        <h2>Structured Poise<br />in <em>Saddle Calf.</em></h2>
+        <p>Architectural block heels, oxblood loafers and pointed slingbacks with cushioned kidskin linings for all-day comfort.</p>
+        <Button href="/collections/women" variant="dark" arrow>Shop Women's Leather</Button>
+      </div>
+      <div className="feature-image">
+        <img src={images.hero.women} alt="Women's leather footwear"/>
+        <span>02 / WOMEN'S LEATHER</span>
+      </div>
+    </section>
+
+    <section className="kids-banner">
+      <img src={images.hero.kids} alt="Children's occasion footwear"/>
+      <div>
+        <span className="eyebrow light">YOUTH & CEREMONIAL</span>
+        <h2>Heirloom Dress Shoes<br />for <em>Little Legends.</em></h2>
+        <p>Flexible soles, breathable leather interiors and reinforced toe caps for the moments worth remembering.</p>
+        <Button href="/collections/kids" variant="amber" arrow>Explore Kids' Footwear</Button>
+      </div>
+    </section>
+
+    <section className="section promise-section wrap">
+      <SectionHeading eyebrow="THE GUL MUHAMMAD STANDARD" title="Bespoke Care & Fitting Promise" copy="Thoughtful details that make every pair feel like it was made just for you."/>
+      <div className="promise-grid">
+        <div><span className="promise-icon">01</span><h3>Half-Size Last Precision</h3><p>Available in an extended size range with narrow, standard and wide fitting guidance for an exact instep lock.</p></div>
+        <div><span className="promise-icon">02</span><h3>Aromatic Cedar Trees</h3><p>Every Goodyear-welted purchase over $250 ships with unvarnished red cedar shoe trees.</p></div>
+        <div><span className="promise-icon">03</span><h3>30-Day Home Trial</h3><p>Try your pair on carpeted surfaces at home with complimentary size exchanges and prepaid return labels.</p></div>
+      </div>
+    </section>
+
+    <section className="review-section">
+      <div className="wrap">
+        <SectionHeading eyebrow="VERIFIED BUYERS" title="Client Notes from the Atelier" copy="A few words from those who wear our work."/>
+        <div className="review-grid">
+          <article><div className="stars">★★★★★</div><blockquote>“The box calfskin broke in after two wears. Cleanest Goodyear welt stitching in my collection.”</blockquote><b>Hamza Siddiqui</b><small>Lahore Wholecut Oxford · UK 9</small></article>
+          <article><div className="stars">★★★★★</div><blockquote>“Wore these for a 10-hour conference day without any heel pinch. Worth every dollar.”</blockquote><b>Ayesha Malik</b><small>Saddle Calf Slingback · EU 38</small></article>
+          <article><div className="stars">★★★★★</div><blockquote>“Bought the kids brogues for a family wedding. Supple leather and zero scuffs after hours of running.”</blockquote><b>Bilal Qureshi</b><small>Junior Heritage Brogue · UK 1</small></article>
+        </div>
+      </div>
+    </section>
+
+    <section className="closing-cta">
+      <span className="eyebrow light">THE NEXT GENERATION OF AN HEIRLOOM</span>
+      <h2>Find Your Forever Pair.</h2>
+      <p>Discover the collection. Find your fit. Make it yours.</p>
+      <Button href="/collections/all" variant="amber" arrow>Explore the Collection</Button>
+    </section>
+  </div>;
+}
