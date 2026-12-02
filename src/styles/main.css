@@ -557,3 +557,43 @@ html[data-theme="dark"] .collection-band .product-meta h3,
 html[data-theme="dark"] .review-grid blockquote,
 html[data-theme="dark"] .review-grid b { color:var(--ink); }
 html[data-theme="dark"] .review-grid small { color:var(--ink-soft); }
+
+/* V8 — password recovery, public atelier replies and independent admin appearance. */
+.auth-forgot-link{display:inline-flex;margin:14px 0 4px;padding:0;border:0;background:none;color:#94631e;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.auth-notice{padding:13px 15px;margin:15px 0;border:1px solid;font-size:12px;line-height:1.6}
+.auth-notice.error{color:#a13d4d;background:#fff1f2;border-color:#e9bfc5}
+.auth-notice.success{color:#276b49;background:#effaf3;border-color:#b8dfc6}
+.public-admin-reply,.customer-admin-reply{margin-top:18px;padding:14px 16px;border-left:2px solid #b17a22;background:#f2ebe6;text-align:left}
+.public-admin-reply b,.customer-admin-reply b{font:700 10px var(--mono);letter-spacing:.5px;text-transform:uppercase;color:#805a2a}
+.public-admin-reply p,.customer-admin-reply p{margin:7px 0 0;font-size:12px;line-height:1.7;color:#594b4e}
+.admin-reply-editor{display:grid;gap:10px;margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
+.admin-reply-editor label{font-size:11px;font-weight:700}
+.admin-reply-editor textarea{width:100%;resize:vertical;min-height:78px;padding:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink,#24151a);font:12px/1.6 'DM Sans',sans-serif}
+.admin-reply-editor .btn{justify-self:start;padding:11px 15px}
+.admin-reply-editor>small{font-size:10px;color:var(--muted)}
+.admin-theme-toggle{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:10px 12px!important;border:1px solid #ffffff2b!important;background:#ffffff0b!important;color:#f0e3e5!important;font-size:10px!important}
+.admin-theme-track{position:relative;display:flex;align-items:center;justify-content:space-between;width:43px;height:23px;padding:0 5px;border-radius:20px;background:#ffffff30;color:#f6d18c}
+.admin-theme-thumb{position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .25s ease}
+.admin-theme-dark .admin-theme-thumb{transform:translateX(20px);background:#f3c77f}
+.admin-theme-dark{background:#171016;color:#f3e9eb;--admin-surface:#241821;--admin-card:#2b1d26;--admin-line:#493640;--admin-ink:#f3e9eb;--admin-muted:#c0aeb5}
+.admin-theme-dark .admin-main{background:#171016;color:var(--admin-ink)}
+.admin-theme-dark .admin-top,.admin-theme-dark .admin-panel,.admin-theme-dark .admin-form,.admin-theme-dark .metric-grid>div,.admin-theme-dark .admin-review-card,.admin-theme-dark .admin-empty-reviews,.admin-theme-dark .admin-table-wrap,.admin-theme-dark .table-panel{background:var(--admin-card);color:var(--admin-ink);border-color:var(--admin-line)}
+.admin-theme-dark .admin-top b,.admin-theme-dark .admin-page-title h1,.admin-theme-dark .panel-heading h2,.admin-theme-dark .admin-form h2,.admin-theme-dark .admin-row b,.admin-theme-dark .metric-grid b,.admin-theme-dark .admin-review-card h3,.admin-theme-dark .admin-review-heading b{color:var(--admin-ink)}
+.admin-theme-dark .admin-page-title p,.admin-theme-dark .admin-row small,.admin-theme-dark .metric-grid small,.admin-theme-dark .metric-grid span,.admin-theme-dark .admin-review-heading small,.admin-theme-dark .admin-review-card p,.admin-theme-dark .admin-empty-reviews p,.admin-theme-dark .admin-content>p{color:var(--admin-muted)}
+.admin-theme-dark .admin-row,.admin-theme-dark .department-stat,.admin-theme-dark td,.admin-theme-dark th{border-color:var(--admin-line)}
+.admin-theme-dark th{background:#30212a;color:#d7c4ca}
+.admin-theme-dark td{background:var(--admin-card);color:var(--admin-ink)}
+.admin-theme-dark input,.admin-theme-dark select,.admin-theme-dark textarea{background:#1b1218!important;color:var(--admin-ink)!important;border-color:var(--admin-line)!important}
+.admin-theme-dark .admin-review-card .admin-reply-editor{border-color:var(--admin-line)}
+.admin-theme-dark .admin-review-card .admin-reply-editor label{color:var(--admin-ink)}
+.admin-theme-dark .admin-review-card .admin-reply-editor textarea{background:#1b1218;color:var(--admin-ink)}
+.admin-theme-dark .status{background:#49333e;color:#f2d5a2}
+.admin-theme-dark .department-stat b,.admin-theme-dark .department-stat{color:var(--admin-ink)}
+.admin-theme-dark .admin-page-title .review-count{color:#d6c2c9}
+.admin-theme-dark .admin-empty{color:var(--admin-muted)}
+.admin-theme-dark .admin-delete-review{border-color:#784752;color:#f0a7b0}
+.admin-theme-dark .admin-delete-review:hover{background:#a13d4d;color:#fff}
+/* A quieter editorial treatment: remove floating product pills and rely on typography. */
+.product-tag{display:none!important}
+.status{border-radius:0}
+@media(max-width:700px){.admin-theme-toggle{margin:8px 0}.admin-reply-editor .btn{width:100%;justify-content:center}.public-admin-reply,.customer-admin-reply{padding:12px}}

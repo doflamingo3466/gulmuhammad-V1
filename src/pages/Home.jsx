@@ -154,6 +154,7 @@ export default function Home() {
           <div className="stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</div>
           <h3>{review.title}</h3><blockquote>“{review.body}”</blockquote><b>{review.customerName}</b>
           <small>{review.productName} · <span className="verified-review-label">VERIFIED PURCHASE</span></small>
+          {review.adminReply && <div className="public-admin-reply"><b>Atelier response</b><p>{review.adminReply}</p></div>}
         </article>)}</div> : <div className="reviews-empty-public"><div className="stars">★★★★★</div><h3>Be the first to share your experience.</h3><p>Once your order is delivered, you can leave a review from your customer account.</p><a href="/account">Visit your account ↗</a></div>}
       </div>
     </section>

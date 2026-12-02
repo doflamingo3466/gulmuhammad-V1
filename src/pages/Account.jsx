@@ -15,7 +15,7 @@ function ReviewForm({ order, item, existing, onSave }) {
   }
   return <div className="customer-review-card">
     <div className="customer-review-top"><div><b>{item.name}</b><small>Order {order.id} · Delivered</small></div>{existing && !editing && <span className="review-published">Published</span>}</div>
-    {existing && !editing ? <><div className="stars">{'★'.repeat(existing.rating)}{'☆'.repeat(5-existing.rating)}</div><b>{existing.title}</b><p>{existing.body}</p><button className="text-link" type="button" onClick={() => setEditing(true)}>Edit your review</button></> :
+    {existing && !editing ? <><div className="stars">{'★'.repeat(existing.rating)}{'☆'.repeat(5-existing.rating)}</div><b>{existing.title}</b><p>{existing.body}</p>{existing.adminReply && <div className="customer-admin-reply"><b>Atelier response</b><p>{existing.adminReply}</p></div>}<button className="text-link" type="button" onClick={() => setEditing(true)}>Edit your review</button></> :
       <form className="customer-review-form" onSubmit={submit}>
         <label>Your rating</label><div className="rating-picker" role="group" aria-label="Choose a rating">{[1,2,3,4,5].map(value => <button key={value} type="button" className={value <= rating ? 'selected' : ''} onClick={() => setRating(value)} aria-label={`${value} stars`}>★</button>)}</div>
         <label>Review title<input value={title} onChange={event => setTitle(event.target.value)} maxLength={70} placeholder="What stood out about this pair?" required/></label>
@@ -29,7 +29,8 @@ function ReviewForm({ order, item, existing, onSave }) {
 export default function Account() {
   const { session, login, logout, db, setDb } = useStore();
   const [mode, setMode] = useState('signin');
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [notice, setNotice] = useState({ type: '', text: '' });
   const navigate = useNavigate();
   const orders = session ? (db.orders || []).filter(order => String(order.email || '').trim().toLowerCase() === String(session.email || '').trim().toLowerCase()) : [];
   const lifetimeSpend = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
@@ -43,6 +44,7 @@ export default function Account() {
       productImage: item.image || '', customerName: session.name || 'Customer',
       email: session.email, orderId: order.id, size: item.size || '',
       rating: reviewData.rating, title: reviewData.title, body: reviewData.body,
+      adminReply: previous?.adminReply || '', adminReplyAt: previous?.adminReplyAt || '',
       verified: true, createdAt: previous?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -51,16 +53,44 @@ export default function Account() {
 
   function submit(event) {
     event.preventDefault();
-    if (mode === 'signup') {
-      if (db.users.some(user => user.email.toLowerCase() === form.email.toLowerCase())) {
-        alert('An account with this email already exists.'); return;
+    setNotice({ type: '', text: '' });
+    const email = form.email.trim().toLowerCase();
+
+    if (mode === 'forgot') {
+      const userIndex = (db.users || []).findIndex(user => String(user.email || '').trim().toLowerCase() === email);
+      if (userIndex < 0) {
+        setNotice({ type: 'error', text: 'We could not find an account with that email address.' });
+        return;
       }
-      const user = { ...form };
-      setDb({ ...db, users: [...db.users, user] });
+      if (form.password.length < 6) {
+        setNotice({ type: 'error', text: 'Your new password must contain at least 6 characters.' });
+        return;
+      }
+      if (form.password !== form.confirmPassword) {
+        setNotice({ type: 'error', text: 'Your passwords do not match. Please try again.' });
+        return;
+      }
+      const users = db.users.map((user, index) => index === userIndex ? { ...user, password: form.password } : user);
+      setDb({ ...db, users });
+      setNotice({ type: 'success', text: 'Your password has been updated. You can now sign in with your new password.' });
+      setForm({ name: '', email: form.email, password: '', confirmPassword: '' });
+      return;
+    }
+
+    if (mode === 'signup') {
+      if ((db.users || []).some(user => String(user.email || '').trim().toLowerCase() === email)) {
+        setNotice({ type: 'error', text: 'An account with this email already exists.' });
+        return;
+      }
+      const user = { name: form.name.trim(), email: form.email.trim(), password: form.password };
+      setDb({ ...db, users: [...(db.users || []), user] });
       login({ name: user.name, email: user.email });
     } else {
-      const user = db.users.find(item => item.email.toLowerCase() === form.email.toLowerCase() && item.password === form.password);
-      if (!user) { alert('Email or password is incorrect.'); return; }
+      const user = (db.users || []).find(item => String(item.email || '').trim().toLowerCase() === email && item.password === form.password);
+      if (!user) {
+        setNotice({ type: 'error', text: 'Email or password is incorrect.' });
+        return;
+      }
       login({ name: user.name, email: user.email });
     }
     navigate('/account');
@@ -81,5 +111,15 @@ export default function Account() {
     </section>
   </div>;
 
-  return <div className="auth-wrap"><div className="auth-image"><img src={images.account} alt="Leather craftsmanship"/><div><p className="eyebrow light">THE GUL MUHAMMAD ATELIER</p><h2>A more considered way to shop.</h2><p>Keep your orders and personal details together, and return to the pairs you love.</p></div></div><div className="auth-form"><p className="eyebrow">CUSTOMER ACCOUNT</p><h1>{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h1><p>Sign in or create an account to view your order history.</p><div className="auth-tabs"><button className={mode === 'signin' ? 'active' : ''} onClick={() => setMode('signin')}>Sign In</button><button className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Create Account</button></div><form onSubmit={submit}>{mode === 'signup' && <label>Full name<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} required/></label>}<label>Email address<input type="email" value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} required/></label><label>Password<input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} required/></label><button className="btn btn-dark">{mode === 'signin' ? 'Sign in' : 'Create account'} ↗</button></form><small>Demo accounts are stored locally in this browser.</small></div></div>;
+  return <div className="auth-wrap"><div className="auth-image"><img src={images.account} alt="Leather craftsmanship"/><div><h2>A more considered way to shop.</h2><p>Keep your orders and personal details together, and return to the pairs you love.</p></div></div><div className="auth-form"><h1>{mode === 'signin' ? 'Welcome back' : mode === 'signup' ? 'Create your account' : 'Reset your password'}</h1><p>{mode === 'forgot' ? 'Enter the email linked to your account and choose a new password.' : 'Sign in or create an account to view your order history.'}</p>
+    {mode !== 'forgot' && <div className="auth-tabs"><button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setNotice({ type: '', text: '' }); }}>Sign In</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setNotice({ type: '', text: '' }); }}>Create Account</button></div>}
+    {notice.text && <div className={`auth-notice ${notice.type}`} role="status">{notice.text}</div>}
+    <form onSubmit={submit}>{mode === 'signup' && <label>Full name<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} required/></label>}
+      <label>Email address<input type="email" value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} required/></label>
+      {mode !== 'forgot' && <label>Password<input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} required/></label>}
+      {mode === 'forgot' && <><label>New password<input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} required/></label><label>Confirm new password<input type="password" minLength="6" value={form.confirmPassword} onChange={event => setForm({ ...form, confirmPassword: event.target.value })} required/></label></>}
+      <button className="btn btn-dark">{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Update password'} ↗</button>
+    </form>
+    {mode === 'signin' ? <button className="auth-forgot-link" type="button" onClick={() => { setMode('forgot'); setNotice({ type: '', text: '' }); }}>Forgot password?</button> : mode === 'forgot' ? <button className="auth-forgot-link" type="button" onClick={() => { setMode('signin'); setNotice({ type: '', text: '' }); }}>Back to sign in</button> : null}
+    <small>Demo accounts are stored locally in this browser.</small></div></div>;
 }
