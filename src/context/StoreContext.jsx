@@ -13,9 +13,14 @@ export function StoreProvider({ children }) {
     const saved = loadStore();
     const migrated = localStorage.getItem('gm-currency-pkr-v10') === 'done';
     const convert = value => Math.round(Number(value || 0) * 280);
-    const existingProducts = saved.products?.length ? (migrated ? saved.products : saved.products.map(p => ({ ...p, price: convert(p.price), salePrice: p.salePrice ? convert(p.salePrice) : p.salePrice, oldPrice: p.oldPrice ? convert(p.oldPrice) : p.oldPrice }))) : [];
+    const currencyProducts = saved.products?.length ? (migrated ? saved.products : saved.products.map(p => ({ ...p, price: convert(p.price), salePrice: p.salePrice ? convert(p.salePrice) : p.salePrice, oldPrice: p.oldPrice ? convert(p.oldPrice) : p.oldPrice }))) : [];
+    const catalogMigrated = localStorage.getItem('gm-catalog-v12') === 'done';
+    const seedIds = new Set(seedProducts.map(p => p.id));
+    // Replace the previous bundled demo catalog with the new 30-style edit while preserving custom admin-added SKUs.
+    const existingProducts = catalogMigrated ? currencyProducts : currencyProducts.filter(p => !seedIds.has(p.id) && !/^GM-0\d{2}$/.test(String(p.id)));
     const existingIds = new Set(existingProducts.map(p => p.id));
     const products = [...existingProducts, ...seedProducts.filter(p => !existingIds.has(p.id))];
+    if (!catalogMigrated) localStorage.setItem('gm-catalog-v12', 'done');
     const next = { ...saved, products, coupons: saved.coupons || [], orders: migrated ? (saved.orders || []) : (saved.orders || []).map(o => ({ ...o, subtotal: convert(o.subtotal), discount: convert(o.discount), total: convert(o.total), items: (o.items || []).map(i => ({ ...i, price: convert(i.price) })) })), users: saved.users || [], siteContent: saved.siteContent || {}, heroSlides: saved.heroSlides || [] };
     if (!migrated) localStorage.setItem('gm-currency-pkr-v10', 'done');
     return next;

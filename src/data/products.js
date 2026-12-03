@@ -30,8 +30,11 @@ const catalogSeeds = [
   ['Kids', 'Girls Formal', 'Mary Jane', 'photo-1519238263530-99bdd11df2ea', 'photo-1514989940723-e8e51635b782'],
   ['Kids', 'School Shoes', 'School Shoe', 'photo-1514989940723-e8e51635b782', 'photo-1519238263530-99bdd11df2ea'],
   ['Kids', 'Sandals', 'Junior Sandal', 'photo-1519238263530-99bdd11df2ea', 'photo-1514989940723-e8e51635b782'],
+  ['Men', 'Sportswear', 'Performance Sneaker', 'photo-1542291026-7eec264c27ff', 'photo-1614252369475-531037d6bbd9'],
+  ['Women', 'Occasion', 'Evening Occasion Heel', 'photo-1560343090-f0409e92791a', 'photo-1543163521-1bf539c55dd2'],
+  ['Kids', 'Other', 'Everyday Clog', 'photo-1514989940723-e8e51635b782', 'photo-1519238263530-99bdd11df2ea'],
 ];
-const generatedProducts = Array.from({ length: 49 }, (_, index) => {
+const generatedProducts = Array.from({ length: 18 }, (_, index) => {
   const [department, category, style, primary, secondary] = catalogSeeds[index % catalogSeeds.length];
   const materials = ['Full-grain leather','Suede leather','Nappa leather','Pebble-grain leather','Soft leather lining'];
   const tones = ['Classic Black','Burnished Tan','Deep Oxblood','Warm Cognac','Stone Taupe','Midnight Brown'];

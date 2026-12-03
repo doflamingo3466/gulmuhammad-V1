@@ -1,4 +1,4 @@
-# Gul Muhammad Shoemakers — V11
+# Gul Muhammad Shoemakers — V12
 
 A responsive React + Vite footwear storefront with a LocalStorage-powered demo admin dashboard. The code is grouped by responsibility so you can copy and reuse components without moving the whole application.
 
@@ -45,7 +45,7 @@ These are demo credentials only. Do not use this LocalStorage authentication for
 
 ## Pakistan checkout and PKR demo pricing
 
-The checkout is configured for Pakistan-only delivery details (street address, city and postal code) and offers Cash on Delivery or Advance Payment as demo-only choices. The V11 first-run migration converts the V9 USD demo catalog, cart and saved order amounts to PKR using a fixed illustrative rate of PKR 280 per USD. No payment is processed.
+The checkout is configured for Pakistan-only delivery details (street address, city and postal code) and offers Cash on Delivery or Advance Payment as demo-only choices. The V12 first-run migration converts the V9 USD demo catalog, cart and saved order amounts to PKR using a fixed illustrative rate of PKR 280 per USD. No payment is processed.
 
 ## Customer and admin sessions are separate
 

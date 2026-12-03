@@ -13,6 +13,7 @@ import Confirmation from './pages/Confirmation';
 import About from './pages/About';
 import Sale from './pages/Sale';
 import Contact from './pages/Contact';
+import StorePolicy from './pages/StorePolicy';
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
 import Dashboard from './admin/Dashboard';
@@ -45,6 +46,8 @@ function StoreRoutes() {
     <Route path="/about" element={<SiteLayout><About /></SiteLayout>}/>
     <Route path="/sale" element={<SiteLayout><Sale /></SiteLayout>}/>
     <Route path="/contact" element={<SiteLayout><Contact /></SiteLayout>}/>
+    <Route path="/delivery" element={<SiteLayout><StorePolicy type="delivery" /></SiteLayout>}/>
+    <Route path="/returns" element={<SiteLayout><StorePolicy type="returns" /></SiteLayout>}/>
     <Route path="/craft" element={<SiteLayout><About /></SiteLayout>}/>
     <Route path="/journal" element={<SiteLayout><About /></SiteLayout>}/>
 

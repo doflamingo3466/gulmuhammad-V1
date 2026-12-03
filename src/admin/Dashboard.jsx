@@ -1,3 +1,65 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
-import { ArrowUpRight, Package, ClipboardList, Users, Tag } from '../components/Icons';
-export default function Dashboard() { const { db } = useStore(); const revenue = db.orders.reduce((s, o) => s + o.total, 0); return <div className="admin-content"><div className="admin-page-title"><div><span className="eyebrow">SHOEMAKERS EXECUTIVE</span><h1>Operations Overview</h1><p>A clear view of your store's activity and fulfilment.</p></div><a className="btn btn-dark" href="/collections/all" target="_blank">Live Storefront ↗</a></div><div className="metric-grid"><div><span>LOCAL DEMO REVENUE</span><b>PKR {revenue.toLocaleString('en-PK')}</b><small>From recorded demo orders</small></div><div><span>ORDERS IN PIPELINE</span><b>{db.orders.length}</b><small>Customer orders</small></div><div><span>CATALOG PAIRS</span><b>{db.products.length}</b><small>Men, Women & Kids</small></div><div><span>ACTIVE COUPONS</span><b>{db.coupons.filter(x => x.active).length}</b><small>Promotional offers</small></div></div><div className="admin-panels"><section className="admin-panel"><div className="panel-heading"><h2>Order fulfilment</h2><a href="/admin/orders">Manage ↗</a></div>{['Pending','Processing','Shipped','Delivered','Cancelled'].map(status => <div className="department-stat" key={status}><span>{status}</span><b>{db.orders.filter(order => String(order.status || '').toLowerCase() === status.toLowerCase()).length} orders</b></div>)}</section><section className="admin-panel"><div className="panel-heading"><h2>Catalog health</h2><a href="/admin/products">Edit catalog ↗</a></div><div className="department-stat"><span>Summer collection</span><b>{db.products.filter(p => p.season === 'Summer').length} pairs</b></div><div className="department-stat"><span>Winter collection</span><b>{db.products.filter(p => p.season === 'Winter').length} pairs</b></div><div className="department-stat"><span>Products with alternate photos</span><b>{db.products.filter(p => p.secondaryImage).length} pairs</b></div></section><section className="admin-panel"><div className="panel-heading"><h2>Recent Orders</h2><a href="/admin/orders">View all ↗</a></div>{db.orders.slice(0, 6).map(o => <div className="admin-row" key={o.id}><div><b>{o.id}</b><small>{o.name} · {o.city}</small></div><b>PKR {o.total.toLocaleString('en-PK')}</b><span className="status">{o.status}</span></div>)}{!db.orders.length && <p className="admin-empty">No orders yet. Demo purchases will appear here.</p>}</section><section className="admin-panel"><div className="panel-heading"><h2>Catalog by Department</h2><a href="/admin/products">Manage ↗</a></div>{['Men', 'Women', 'Kids'].map(d => <div className="department-stat" key={d}><span>{d}</span><b>{db.products.filter(p => p.department === d).length} styles</b></div>)}</section></div></div>; }
+import { ArrowUpRight, Package, ClipboardList, Users, Tag, ImagePlus, PencilLine } from '../components/Icons';
+
+const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
+
+export default function Dashboard() {
+  const { db } = useStore();
+  const orders = db.orders || [];
+  const products = db.products || [];
+  const customers = db.users || [];
+  const revenue = orders.filter(order => String(order.status).toLowerCase() !== 'cancelled').reduce((sum, order) => sum + Number(order.total || 0), 0);
+  const pending = orders.filter(order => ['pending', 'processing'].includes(String(order.status || '').toLowerCase())).length;
+  const stock = useMemo(() => ({
+    men: products.filter(product => product.department === 'Men').length,
+    women: products.filter(product => product.department === 'Women').length,
+    kids: products.filter(product => product.department === 'Kids').length,
+  }), [products]);
+  const fulfilment = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(status => ({
+    status,
+    count: orders.filter(order => String(order.status || '').toLowerCase() === status.toLowerCase()).length,
+  }));
+  const maxStatus = Math.max(1, ...fulfilment.map(item => item.count));
+
+  return <div className="admin-content editorial-dashboard">
+    <div className="admin-page-title dashboard-masthead">
+      <div><span className="eyebrow">GUL MUHAMMAD / DAILY BRIEFING</span><h1>Good business begins with good details.</h1><p>Your store at a glance — orders, customers and the footwear edit.</p></div>
+      <div className="dashboard-actions"><Link className="btn btn-light" to="/admin/website"><PencilLine size={15}/> Edit website</Link><a className="btn btn-dark" href="/" target="_blank" rel="noreferrer">View storefront <ArrowUpRight size={15}/></a></div>
+    </div>
+
+    <section className="dashboard-metrics" aria-label="Store performance">
+      <article className="dashboard-feature-metric"><span>NET DEMO REVENUE</span><b>{money(revenue)}</b><small>Recorded orders, excluding cancellations</small><i>01 / PERFORMANCE</i></article>
+      <article><span>ORDERS TO ACTION</span><b>{pending}</b><small>Pending or being processed</small><i>02 / FULFILMENT</i></article>
+      <article><span>REGISTERED CUSTOMERS</span><b>{customers.length}</b><small>Customer accounts on this device</small><i>03 / COMMUNITY</i></article>
+      <article><span>ACTIVE FOOTWEAR STYLES</span><b>{products.length}</b><small>Across all departments</small><i>04 / COLLECTION</i></article>
+    </section>
+
+    <div className="dashboard-editorial-grid">
+      <section className="admin-panel dashboard-fulfilment">
+        <div className="panel-heading"><div><span className="eyebrow">ORDER ROOM</span><h2>Fulfilment overview</h2></div><Link to="/admin/orders">Manage orders ↗</Link></div>
+        {fulfilment.map(item => <div className="fulfilment-line" key={item.status}><span>{item.status}</span><div className="fulfilment-track"><i style={{ width: `${item.count / maxStatus * 100}%` }}/></div><b>{item.count}</b></div>)}
+      </section>
+
+      <section className="admin-panel dashboard-departments">
+        <div className="panel-heading"><div><span className="eyebrow">THE COLLECTION</span><h2>Department mix</h2></div><Link to="/admin/products">Edit catalog ↗</Link></div>
+        {[['Men', stock.men, '01'], ['Women', stock.women, '02'], ['Kids', stock.kids, '03']].map(([name, count, number]) => <div className="department-editorial-row" key={name}><span>{number}</span><b>{name}</b><strong>{count.toString().padStart(2, '0')} <small>styles</small></strong></div>)}
+      </section>
+
+      <section className="admin-panel dashboard-recent-orders">
+        <div className="panel-heading"><div><span className="eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2></div><Link to="/admin/orders">All orders ↗</Link></div>
+        {orders.slice(0, 5).map(order => <div className="dashboard-order-row" key={order.id}><div><b>{order.id}</b><small>{order.name || 'Customer'} · {order.city || 'Pakistan'}</small></div><strong>{money(order.total)}</strong><span>{order.status || 'Pending'}</span></div>)}
+        {!orders.length && <div className="dashboard-empty"><ClipboardList size={25}/><b>No orders just yet</b><p>New customer orders will appear here.</p></div>}
+      </section>
+
+      <section className="admin-panel dashboard-quick-actions">
+        <div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h2>Quick actions</h2></div></div>
+        <Link to="/admin/products"><Package/><span><b>Add a footwear style</b><small>Update products, sizes and imagery</small></span><ArrowUpRight/></Link>
+        <Link to="/admin/website"><ImagePlus/><span><b>Refresh the homepage</b><small>Hero slides, copy and brand story</small></span><ArrowUpRight/></Link>
+        <Link to="/admin/customers"><Users/><span><b>View customers</b><small>Accounts and purchase history</small></span><ArrowUpRight/></Link>
+        <Link to="/admin/coupons"><Tag/><span><b>Manage promotions</b><small>Discounts and announcement ribbon</small></span><ArrowUpRight/></Link>
+      </section>
+    </div>
+  </div>;
+}
