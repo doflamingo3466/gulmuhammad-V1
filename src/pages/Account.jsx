@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import images from '../data/images';
+import ReceiptButton from '../components/ReceiptButton';
 
 function ReviewForm({ order, item, existing, onSave }) {
   const [rating, setRating] = useState(existing?.rating || 5);
@@ -105,6 +106,7 @@ export default function Account() {
     <section className="account-orders"><div className="account-section-title"><h2>Order history</h2><Link to="/collections/all">Continue shopping ↗</Link></div>
       {orders.length ? orders.map(order => <article className="account-order-wrap" key={order.id}>
         <div className="account-order"><div><small>ORDER REFERENCE</small><b>{order.id}</b></div><div><small>DATE</small><b>{new Date(order.date).toLocaleDateString()}</b></div><div><small>STATUS</small><b className="order-status">{order.status}</b></div><div><small>ORDER TOTAL</small><b>PKR {Number(order.total).toLocaleString('en-PK')}</b></div></div>
+        <div className="account-order-receipt"><ReceiptButton order={order}/></div>
         {String(order.status || '').toLowerCase() === 'delivered' && <div className="order-review-area"><p className="review-invite">Your order has arrived. Tell others how your pair feels.</p>{(order.items || []).map(item => {
           const reviewId = `${order.id}-${item.id}-${String(item.size || '').replace(/\s/g, '')}`;
           const existing = (db.reviews || []).find(review => review.id === reviewId);

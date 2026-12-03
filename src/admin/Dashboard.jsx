@@ -12,6 +12,20 @@ export default function Dashboard() {
   const customers = db.users || [];
   const revenue = orders.filter(order => String(order.status).toLowerCase() !== 'cancelled').reduce((sum, order) => sum + Number(order.total || 0), 0);
   const pending = orders.filter(order => ['pending', 'processing'].includes(String(order.status || '').toLowerCase())).length;
+  const monthSeries = useMemo(() => Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - (5 - index));
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const amount = orders.filter(order => {
+      const orderDate = new Date(order.date);
+      const orderKey = Number.isNaN(orderDate.getTime()) ? '' : `${orderDate.getFullYear()}-${String(orderDate.getMonth() + 1).padStart(2, '0')}`;
+      return orderKey === key && String(order.status || '').toLowerCase() !== 'cancelled';
+    }).reduce((sum, order) => sum + Number(order.total || 0), 0);
+    return { key, label: date.toLocaleDateString('en-PK', { month: 'short' }), amount };
+  }), [orders]);
+  const currentMonthRevenue = monthSeries[monthSeries.length - 1]?.amount || 0;
+  const maxMonthRevenue = Math.max(1, ...monthSeries.map(month => month.amount));
   const stock = useMemo(() => ({
     men: products.filter(product => product.department === 'Men').length,
     women: products.filter(product => product.department === 'Women').length,
@@ -31,9 +45,22 @@ export default function Dashboard() {
 
     <section className="dashboard-metrics" aria-label="Store performance">
       <article className="dashboard-feature-metric"><span>NET DEMO REVENUE</span><b>{money(revenue)}</b><small>Recorded orders, excluding cancellations</small><i>01 / PERFORMANCE</i></article>
+      <article className="dashboard-monthly-metric"><span>THIS MONTH'S REVENUE</span><b>{money(currentMonthRevenue)}</b><small>{new Date().toLocaleDateString('en-PK', { month: 'long', year: 'numeric' })} · Excluding cancellations</small><i>02 / MONTHLY PERFORMANCE</i></article>
       <article><span>ORDERS TO ACTION</span><b>{pending}</b><small>Pending or being processed</small><i>02 / FULFILMENT</i></article>
       <article><span>REGISTERED CUSTOMERS</span><b>{customers.length}</b><small>Customer accounts on this device</small><i>03 / COMMUNITY</i></article>
       <article><span>ACTIVE FOOTWEAR STYLES</span><b>{products.length}</b><small>Across all departments</small><i>04 / COLLECTION</i></article>
+    </section>
+
+    <section className="admin-panel monthly-revenue-panel">
+      <div className="panel-heading"><div><span className="eyebrow">REVENUE TRACKER</span><h2>Monthly revenue</h2></div><strong>{money(currentMonthRevenue)} <small>this month</small></strong></div>
+      <div className="monthly-revenue-chart" role="img" aria-label="Revenue for the last six months">
+        {monthSeries.map(month => <div className="monthly-revenue-column" key={month.key}>
+          <b>{month.amount ? money(month.amount) : '—'}</b>
+          <div className="monthly-revenue-track"><i style={{ height: `${month.amount ? Math.max(6, month.amount / maxMonthRevenue * 100) : 0}%` }}/></div>
+          <span>{month.label}</span>
+        </div>)}
+      </div>
+      <p className="monthly-revenue-note">Revenue is calculated from saved orders by calendar month. Cancelled orders are excluded.</p>
     </section>
 
     <div className="dashboard-editorial-grid">

@@ -862,3 +862,18 @@ body{background:var(--editorial-paper);color:var(--editorial-ink)}
 @media (max-width: 700px) {
   .nav-department .mega-menu { position: static; width: 100%; max-height: none; }
 }
+
+/* V16 — branded customer receipts and admin monthly revenue */
+.account-order-receipt{display:flex;justify-content:flex-end;padding:0 0 14px}
+.receipt-download{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:11px;min-height:38px;padding:9px 14px}
+.monthly-revenue-panel{margin:0 0 18px;padding:24px;background:var(--admin-card,#fff);border:1px solid var(--admin-line,#e5d9d2);box-shadow:0 10px 28px #2a081309}
+.monthly-revenue-panel .panel-heading>strong{font:600 19px var(--display);color:var(--admin-ink,#2a0813)}
+.monthly-revenue-panel .panel-heading>strong small{font:10px var(--mono);color:var(--admin-muted,#806f73);font-weight:400}
+.monthly-revenue-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:end;height:190px;padding:18px 4px 0;border-bottom:1px solid var(--admin-line,#e5d9d2)}
+.monthly-revenue-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.monthly-revenue-column>b{font:9px var(--mono);color:var(--admin-muted,#806f73);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.monthly-revenue-track{height:125px;width:min(46px,75%);display:flex;align-items:flex-end;background:color-mix(in srgb,var(--admin-line,#e5d9d2) 42%,transparent);border-radius:2px 2px 0 0;overflow:hidden}
+.monthly-revenue-track i{display:block;width:100%;min-height:0;background:linear-gradient(180deg,#b58a58,#4a1a2a);border-radius:2px 2px 0 0}
+.monthly-revenue-column>span{font:10px var(--mono);color:var(--admin-muted,#806f73);padding-bottom:9px}
+.monthly-revenue-note{font-size:10px;color:var(--admin-muted,#806f73);margin:13px 0 0}
+@media(max-width:700px){.monthly-revenue-panel{padding:16px}.monthly-revenue-chart{gap:7px;height:160px}.monthly-revenue-column>b{font-size:7px}.monthly-revenue-track{height:100px;width:70%}.account-order-receipt{justify-content:stretch}.account-order-receipt .receipt-download{width:100%}}
