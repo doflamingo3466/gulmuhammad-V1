@@ -10,14 +10,20 @@ export default function ReceiptButton({ order }) {
     drawBrandHeader(doc, 'Official order receipt', order.id);
     let y = 61;
 
-    doc.setFont('times', 'bold'); doc.setFontSize(22); doc.setTextColor(43, 12, 25);
-    doc.text('Thank you for your order.', 16, y);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setCharSpace(1.6); doc.setTextColor(142, 112, 77);
+    doc.text('PURCHASE CONFIRMATION', 16, y); doc.setCharSpace(0);
+    y += 9;
+    doc.setFont('times', 'bold'); doc.setFontSize(25); doc.setTextColor(43, 12, 25);
+    doc.text('Thank you for choosing us.', 16, y);
     y += 8;
+    doc.setDrawColor(190, 151, 101); doc.setLineWidth(0.7); doc.line(16, y, 39, y);
+    y += 7;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 104, 104);
     doc.text('Please retain this document for your purchase and delivery records.', 16, y);
     y += 13;
 
-    doc.setFillColor(247, 242, 237); doc.roundedRect(16, y, pageWidth - 32, 23, 2, 2, 'F');
+    doc.setFillColor(249, 246, 242); doc.rect(16, y, pageWidth - 32, 23, 'F');
+    doc.setDrawColor(226, 214, 201); doc.setLineWidth(0.25); doc.rect(16, y, pageWidth - 32, 23, 'S');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(142, 112, 77);
     doc.text('ORDER REFERENCE', 21, y + 7); doc.text('ORDER DATE', 83, y + 7); doc.text('CURRENT STATUS', 145, y + 7);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(43, 12, 25);
@@ -42,7 +48,8 @@ export default function ReceiptButton({ order }) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(142, 112, 77);
     doc.text('PURCHASE SUMMARY', 16, y);
     y += 6;
-    doc.setFillColor(43, 12, 25); doc.rect(16, y, pageWidth - 32, 9, 'F');
+    doc.setFillColor(43, 12, 25); doc.rect(16, y, pageWidth - 32, 10, 'F');
+    doc.setDrawColor(190, 151, 101); doc.setLineWidth(0.45); doc.line(16, y + 10, pageWidth - 16, y + 10);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(255, 248, 241);
     doc.text('PRODUCT / DETAILS', 20, y + 6); doc.text('QTY', 130, y + 6, { align: 'center' }); doc.text('UNIT PRICE', 153, y + 6, { align: 'right' }); doc.text('LINE TOTAL', pageWidth - 20, y + 6, { align: 'right' });
     y += 9;
@@ -74,11 +81,12 @@ export default function ReceiptButton({ order }) {
       doc.text(label, pageWidth - 82, y); doc.setTextColor(43, 12, 25); doc.text(`${Number(amount) < 0 ? '−' : ''}${pdfMoney(Math.abs(Number(amount)))}`, pageWidth - 20, y, { align: 'right' }); y += 6;
     });
     doc.setDrawColor(43, 12, 25); doc.setLineWidth(.6); doc.line(pageWidth - 85, y, pageWidth - 16, y); y += 8;
+    doc.setDrawColor(190, 151, 101); doc.setLineWidth(0.8); doc.line(pageWidth - 85, y + 3, pageWidth - 16, y + 3);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(43, 12, 25);
-    doc.text('Total', pageWidth - 82, y + 1);
-    doc.setFont('times', 'bold'); doc.setFontSize(15); doc.setTextColor(43, 12, 25);
-    doc.text(pdfMoney(order.total), pageWidth - 20, y + 1, { align: 'right' });
-    y += 13;
+    doc.text('TOTAL', pageWidth - 82, y + 10);
+    doc.setFont('times', 'bold'); doc.setFontSize(16); doc.setTextColor(43, 12, 25);
+    doc.text(pdfMoney(order.total), pageWidth - 20, y + 10, { align: 'right' });
+    y += 20;
     doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(120, 104, 104);
     doc.text('This is an electronically generated order receipt from Gul Muhammad Shoemakers. Please retain it for your purchase and delivery records.', 16, Math.min(y, 275), { maxWidth: pageWidth - 32 });
     addPdfFooter(doc);

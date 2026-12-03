@@ -8,11 +8,12 @@ import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
 import { ArrowRight } from '../components/Icons';
+import { Link } from 'react-router-dom';
 export default function Home() {
     const { db } = useStore();
     const content = { heroEyebrow: 'THE NEW SEASON EDIT · 2026', heroTitle: 'Crafted for\nEvery Step.', heroDescription: 'Discover handcrafted leather footwear, thoughtfully designed in Pakistan for everyday distinction and the moments that matter.', ...(db.siteContent || {}) };
     const slides = db.heroSlides?.length ? db.heroSlides : homeSlides;
-    const publicReviews = (db.reviews || []).filter(review => review.body && review.rating).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
+    const publicReviews = (db.reviews || []).filter(review => review.body && review.rating).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
     const navigate = useNavigate();
     const [activeSlide, setActiveSlide] = useState(0);
     const featuredProducts = db.products.slice(0, 4);
@@ -88,6 +89,18 @@ export default function Home() {
       <div className="product-grid">{arrivals.map(product => <ProductCard key={product.id} product={product} onOpen={openProduct}/>)}</div>
     </section>
 
+    <section className="review-section review-ribbon-section">
+      <div className="wrap">
+        <div className="review-heading-row"><div><span className="eyebrow">VERIFIED BUYERS</span><h2>Words from Our Customers</h2><p>Honest experiences, shared after the first steps.</p></div><Link className="review-view-all" to="/reviews">View all reviews <ArrowRight size={15}/></Link></div>
+        {publicReviews.length ? <div className="review-ribbon-viewport"><div className="review-ribbon-track">{[...publicReviews, ...publicReviews].map((review, index) => <article className="review-ribbon-card" key={`${review.id}-${index}`}>
+          <div className="stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</div>
+          <h3>{review.title}</h3><blockquote>“{review.body}”</blockquote><b>{review.customerName}</b>
+          <small>{review.productName} · <span className="verified-review-label">VERIFIED PURCHASE</span></small>
+          {review.adminReply && <div className="public-admin-reply"><b>Shoemakers response</b><p>{review.adminReply}</p></div>}
+        </article>)}</div></div> : <div className="reviews-empty-public"><div className="stars">★★★★★</div><h3>Be the first to share your experience.</h3><p>Once your order is delivered, you can leave a review from your customer account.</p><a href="/account">Visit your account ↗</a></div>}
+      </div>
+    </section>
+
     <section className="popular-categories wrap">
       <div className="popular-heading"><span className="eyebrow">FIND YOUR NEXT PAIR</span><h2>Popular <em>Categories.</em></h2><p>Shop the silhouettes customers return to, season after season.</p></div>
       <div className="popular-category-links">{['Oxfords','Loafers','Derbies','Heels','Flats','Sandals'].map((category, index) => <a key={category} href={`/collections/all?style=${encodeURIComponent(category)}`}><span>0{index + 1}</span><b>{category}</b><ArrowRight size={17}/></a>)}</div>
@@ -161,17 +174,6 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="review-section">
-      <div className="wrap">
-        <SectionHeading eyebrow="VERIFIED BUYERS" title="Client Notes from the Shoemakers" copy="Honest experiences shared by customers after their orders were delivered."/>
-        {publicReviews.length ? <div className="review-grid">{publicReviews.map(review => <article key={review.id}>
-          <div className="stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</div>
-          <h3>{review.title}</h3><blockquote>“{review.body}”</blockquote><b>{review.customerName}</b>
-          <small>{review.productName} · <span className="verified-review-label">VERIFIED PURCHASE</span></small>
-          {review.adminReply && <div className="public-admin-reply"><b>Shoemakers response</b><p>{review.adminReply}</p></div>}
-        </article>)}</div> : <div className="reviews-empty-public"><div className="stars">★★★★★</div><h3>Be the first to share your experience.</h3><p>Once your order is delivered, you can leave a review from your customer account.</p><a href="/account">Visit your account ↗</a></div>}
-      </div>
-    </section>
 
     <section className="closing-cta">
       <span className="eyebrow light">THE NEXT GENERATION OF AN HEIRLOOM</span>

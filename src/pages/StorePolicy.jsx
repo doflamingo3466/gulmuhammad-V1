@@ -14,7 +14,7 @@ const defaultPolicies = [
 export default function StorePolicy({ type }) {
   const { db } = useStore();
   const saved = db.siteContent?.policies;
-  const policies = Array.isArray(saved) ? saved.slice(0, 7) : defaultPolicies;
+  const policies = Array.isArray(saved) ? saved : defaultPolicies;
   if (type === 'delivery' || type === 'returns') {
     const item = policies[type === 'delivery' ? 1 : 0] || defaultPolicies[type === 'delivery' ? 1 : 0];
     return <section className="policy-page wrap"><p className="policy-kicker">GUL MUHAMMAD SHOEMAKERS</p><h1>{item.title}</h1><p className="policy-intro">Clear information, with help from our team whenever you need it.</p><div className="policy-copy"><p>{item.detail}</p></div><p className="policy-contact">Need help? <Link to="/contact">Contact our team ↗</Link></p></section>;

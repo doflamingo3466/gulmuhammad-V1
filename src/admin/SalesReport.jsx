@@ -70,7 +70,9 @@ export default function SalesReport({ orders = [], users = [] }) {
 
   function downloadCsv() {
     const rows = [['Order ID', 'Date', 'Customer', 'Email', 'Status', 'Payment method', 'Items', 'Discount PKR', 'Total PKR'], ...reportOrders.map(order => [order.id, order.date, order.name, order.email, order.status, order.paymentMethod, (order.items || []).reduce((sum, item) => sum + Number(item.qty || 1), 0), Number(order.discount || 0), Number(order.total || 0)])];
-    const csv = rows.map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    // Neutralize spreadsheet formulas in user-controlled text fields before exporting.
+    const safeCell = value => { const raw = String(value ?? ''); const guarded = /^[\s]*[=+@\-]/.test(raw) ? `'${raw}` : raw; return `"${guarded.replace(/"/g, '""')}"`; };
+    const csv = rows.map(row => row.map(safeCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = `Gul-Muhammad-${period}-Orders-${selectedDate}.csv`; anchor.click(); URL.revokeObjectURL(url);
   }

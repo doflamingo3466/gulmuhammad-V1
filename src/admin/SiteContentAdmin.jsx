@@ -30,7 +30,7 @@ export default function SiteContentAdmin() {
   const [saved, setSaved] = useState(false);
   const policies = draft.policies || defaults.policies;
   const updatePolicy = (index, key, value) => update('policies', policies.map((policy, i) => i === index ? { ...policy, [key]: value } : policy));
-  const addPolicy = () => { if (policies.length < 7) update('policies', [...policies, { title: 'New store policy', detail: 'Add the full policy details here.' }]); };
+  const addPolicy = () => update('policies', [...policies, { title: 'New store policy', detail: 'Add the full policy details here.' }]);
   const removePolicy = index => update('policies', policies.filter((_, i) => i !== index));
   const update = (key, value) => setDraft(current => ({ ...current, [key]: value }));
   const updateSlide = (id, key, value) => setSlides(current => current.map(slide => slide.id === id ? { ...slide, [key]: value } : slide));
@@ -56,9 +56,9 @@ export default function SiteContentAdmin() {
       <h2 className="content-subheading">Store details & customer information</h2><div className="admin-form-grid"><label className="span-2">Announcement bar message<input value={draft.announcement || ''} onChange={e => update('announcement', e.target.value)}/></label><label>Customer support phone<input value={draft.contactPhone || ''} onChange={e => update('contactPhone', e.target.value)}/></label><label>Support email<input type="email" value={draft.contactEmail || ''} onChange={e => update('contactEmail', e.target.value)}/></label></div><div className="admin-form-actions"><button className="btn btn-dark">Save Website Copy ↗</button>{saved && <span className="save-confirmation">Changes saved to the storefront.</span>}</div>
     </form>
     <section className="admin-panel policy-editor-admin">
-      <div className="panel-heading"><div><h2>Store policies</h2><p>Manage up to seven detailed customer policies shown on the Policies page.</p></div><button type="button" className="btn btn-light" onClick={addPolicy} disabled={policies.length >= 7}><Plus size={15}/> Add policy</button></div>
-      <div className="policy-admin-list">{policies.slice(0, 7).map((policy, index) => <article className="policy-admin-item" key={index}><div className="policy-admin-top"><span className="eyebrow">POLICY 0{index + 1}</span><button type="button" className="table-action danger" onClick={() => removePolicy(index)} aria-label={`Remove policy ${index + 1}`}><Trash2 size={15}/></button></div><label>Policy title<input value={policy.title} onChange={e => updatePolicy(index, 'title', e.target.value)} maxLength={70}/></label><label>Policy details<textarea rows="4" value={policy.detail} onChange={e => updatePolicy(index, 'detail', e.target.value)}/></label></article>)}</div>
-      <button type="button" className="btn btn-dark" onClick={() => { setDb(current => ({ ...current, siteContent: { ...(current.siteContent || {}), ...draft, policies: policies.slice(0, 7) } })); setSaved(true); }}>Save store policies ↗</button>
+      <div className="panel-heading"><div><h2>Store policies</h2><p>Add and manage as many detailed customer policies as your store needs.</p></div><button type="button" className="btn btn-light" onClick={addPolicy} ><Plus size={15}/> Add policy</button></div>
+      <div className="policy-admin-list">{policies.map((policy, index) => <article className="policy-admin-item" key={index}><div className="policy-admin-top"><span className="eyebrow">POLICY 0{index + 1}</span><button type="button" className="table-action danger" onClick={() => removePolicy(index)} aria-label={`Remove policy ${index + 1}`}><Trash2 size={15}/></button></div><label>Policy title<input value={policy.title} onChange={e => updatePolicy(index, 'title', e.target.value)} maxLength={70}/></label><label>Policy details<textarea rows="4" value={policy.detail} onChange={e => updatePolicy(index, 'detail', e.target.value)}/></label></article>)}</div>
+      <button type="button" className="btn btn-dark" onClick={() => { setDb(current => ({ ...current, siteContent: { ...(current.siteContent || {}), ...draft, policies } })); setSaved(true); }}>Save store policies ↗</button>
       {saved && <span className="save-confirmation">Policy changes saved.</span>}
     </section>
     <section className="admin-panel slide-manager">

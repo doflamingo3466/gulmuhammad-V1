@@ -14,6 +14,10 @@ import About from './pages/About';
 import Sale from './pages/Sale';
 import Contact from './pages/Contact';
 import StorePolicy from './pages/StorePolicy';
+import Reviews from './pages/Reviews';
+import ShoeCare from './pages/ShoeCare';
+import SizeGuide from './pages/SizeGuide';
+import Craftsmanship from './pages/Craftsmanship';
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
 import Dashboard from './admin/Dashboard';
@@ -50,8 +54,11 @@ function StoreRoutes() {
     <Route path="/delivery" element={<SiteLayout><StorePolicy type="delivery" /></SiteLayout>}/>
     <Route path="/returns" element={<SiteLayout><StorePolicy type="returns" /></SiteLayout>}/>
     <Route path="/policies" element={<SiteLayout><StorePolicy /></SiteLayout>}/>
-    <Route path="/craft" element={<SiteLayout><About /></SiteLayout>}/>
+    <Route path="/reviews" element={<SiteLayout><Reviews /></SiteLayout>}/>
+    <Route path="/craft" element={<SiteLayout><Craftsmanship /></SiteLayout>}/>
     <Route path="/journal" element={<SiteLayout><About /></SiteLayout>}/>
+    <Route path="/care" element={<SiteLayout><ShoeCare /></SiteLayout>}/>
+    <Route path="/size-guide" element={<SiteLayout><SizeGuide /></SiteLayout>}/>
 
     <Route path="/admin/login" element={<AdminLogin />}/>
     <Route path="/admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>

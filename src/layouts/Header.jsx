@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Search, User, ShoppingBag, Menu, X, ChevronDown, Sun, Moon, House, Store } from '../components/Icons';
 import { useStore } from '../context/StoreContext';
 import { getSubcategories } from '../data/categories';
@@ -79,9 +79,9 @@ export default function Header() {
 
       <nav className={menuOpen ? 'main-nav open' : 'main-nav'} aria-label="Main navigation">
         {departments.map(department => <div className="nav-department" key={department}>
-          <Link className="nav-department-trigger" to={`/collections/${department.toLowerCase()}`} onClick={closeMenu}>
+          <NavLink className="nav-department-trigger" to={`/collections/${department.toLowerCase()}`} onClick={closeMenu}>
             {department} <ChevronDown size={12}/>
-          </Link>
+          </NavLink>
           <div className="mega-menu">
             <div className="mega-menu-intro">
               <span className="eyebrow">THE GUL MUHAMMAD EDIT</span>
@@ -102,10 +102,11 @@ export default function Header() {
             </div>
           </div>
         </div>)}
-        <Link to="/sale" className="sale-nav-link" onClick={closeMenu}>Sale</Link>
-        <Link to="/about" onClick={closeMenu}>Our Story</Link>
-        <Link to="/contact" onClick={closeMenu}>Contact</Link>
-        <Link to="/policies" onClick={closeMenu}>Policies</Link>
+        <NavLink to="/collections/all" onClick={closeMenu}>Collection</NavLink>
+        <NavLink to="/sale" className="sale-nav-link" onClick={closeMenu}>Sale</NavLink>
+        <NavLink to="/about" onClick={closeMenu}>Our Story</NavLink>
+        <NavLink to="/contact" onClick={closeMenu}>Contact</NavLink>
+        <NavLink to="/policies" onClick={closeMenu}>Policies</NavLink>
       </nav>
 
       <div className="header-actions">

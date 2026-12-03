@@ -32,7 +32,7 @@ export default function Account() {
   const [mode, setMode] = useState('signin');
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [notice, setNotice] = useState({ type: '', text: '' });
-  const [profileDraft, setProfileDraft] = useState({ name: session?.name || '', phone: '' });
+  const [profileDraft, setProfileDraft] = useState({ name: session?.name || '' });
   const [profileSaved, setProfileSaved] = useState(false);
   const [reviewOrderId, setReviewOrderId] = useState(null);
   const navigate = useNavigate();
@@ -87,7 +87,7 @@ export default function Account() {
         setNotice({ type: 'error', text: 'An account with this email already exists.' });
         return;
       }
-      const user = { name: form.name.trim(), email: form.email.trim(), password: form.password };
+      const user = { name: form.name.trim(), email, password: form.password };
       setDb({ ...db, users: [...(db.users || []), user] });
       login({ name: user.name, email: user.email });
     } else {
@@ -103,7 +103,7 @@ export default function Account() {
 
   if (session) return <div className="wrap account-dashboard">
     <div className="account-welcome"><div><p className="eyebrow">YOUR ACCOUNT</p><h1>Welcome back, {session.name || 'Customer'}.</h1><p>Your orders and account details, together in one place.</p></div><button className="btn btn-light" onClick={() => { logout(); navigate('/'); }}>Sign out</button></div>
-    <section className="account-profile-panel"><div><span className="eyebrow">PERSONAL DETAILS</span><h2>Your profile</h2><p>Keep your contact details up to date for smoother order updates.</p></div><form onSubmit={event => { event.preventDefault(); const users = (db.users || []).map(user => String(user.email).toLowerCase() === String(session.email).toLowerCase() ? { ...user, name: profileDraft.name.trim(), phone: profileDraft.phone.trim() } : user); setDb({ ...db, users }); login({ ...session, name: profileDraft.name.trim(), phone: profileDraft.phone.trim() }); setProfileSaved(true); }}><label>Full name<input value={profileDraft.name} onChange={event => setProfileDraft({ ...profileDraft, name: event.target.value })} required/></label><label>Phone number<input value={profileDraft.phone} onChange={event => setProfileDraft({ ...profileDraft, phone: event.target.value })} placeholder="03XX XXXXXXX" inputMode="tel"/></label><button className="btn btn-dark">Save profile</button>{profileSaved && <small className="profile-saved">Your details have been updated.</small>}</form></section>
+    <section className="account-profile-panel"><div><span className="eyebrow">PERSONAL DETAILS</span><h2>Your profile</h2><p>Keep your account name up to date for a more personal experience.</p></div><form onSubmit={event => { event.preventDefault(); const users = (db.users || []).map(user => String(user.email).toLowerCase() === String(session.email).toLowerCase() ? { ...user, name: profileDraft.name.trim() } : user); setDb({ ...db, users }); login({ ...session, name: profileDraft.name.trim() }); setProfileSaved(true); }}><label>Full name<input value={profileDraft.name} onChange={event => setProfileDraft({ ...profileDraft, name: event.target.value })} required/></label><button className="btn btn-dark">Save profile</button>{profileSaved && <small className="profile-saved">Your details have been updated.</small>}</form></section>
     <div className="account-stats"><article><span>ACCOUNT EMAIL</span><b>{session.email}</b></article><article><span>ORDERS PLACED</span><b>{orders.length}</b></article><article><span>LIFETIME SPENDING</span><b>PKR {lifetimeSpend.toLocaleString('en-PK')}</b></article></div>
     <section className="account-orders"><div className="account-section-title"><h2>Order history</h2><Link to="/collections/all">Continue shopping ↗</Link></div>
       {orders.length ? orders.map(order => <article className="account-order-wrap" key={order.id}>
