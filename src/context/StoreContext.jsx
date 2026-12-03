@@ -11,9 +11,23 @@ const StoreContext = createContext(null);
 export function StoreProvider({ children }) {
   const [db, setDb] = useState(() => {
     const saved = loadStore();
-    return { ...saved, products: saved.products?.length ? saved.products : seedProducts, coupons: saved.coupons || [], orders: saved.orders || [], users: saved.users || [] };
+    const migrated = localStorage.getItem('gm-currency-pkr-v10') === 'done';
+    const convert = value => Math.round(Number(value || 0) * 280);
+    const existingProducts = saved.products?.length ? (migrated ? saved.products : saved.products.map(p => ({ ...p, price: convert(p.price), salePrice: p.salePrice ? convert(p.salePrice) : p.salePrice, oldPrice: p.oldPrice ? convert(p.oldPrice) : p.oldPrice }))) : [];
+    const existingIds = new Set(existingProducts.map(p => p.id));
+    const products = [...existingProducts, ...seedProducts.filter(p => !existingIds.has(p.id))];
+    const next = { ...saved, products, coupons: saved.coupons || [], orders: migrated ? (saved.orders || []) : (saved.orders || []).map(o => ({ ...o, subtotal: convert(o.subtotal), discount: convert(o.discount), total: convert(o.total), items: (o.items || []).map(i => ({ ...i, price: convert(i.price) })) })), users: saved.users || [], siteContent: saved.siteContent || {}, heroSlides: saved.heroSlides || [] };
+    if (!migrated) localStorage.setItem('gm-currency-pkr-v10', 'done');
+    return next;
   });
-  const [cart, setCart] = useState(getCart);
+  const [cart, setCart] = useState(() => {
+    const saved = getCart();
+    if (localStorage.getItem('gm-currency-pkr-v10') === 'done' && !localStorage.getItem('gm-cart-pkr-v10')) {
+      const converted = saved.map(item => ({ ...item, price: Math.round(Number(item.price || 0) * 280), salePrice: item.salePrice ? Math.round(Number(item.salePrice) * 280) : item.salePrice }));
+      saveCart(converted); localStorage.setItem('gm-cart-pkr-v10', 'done'); return converted;
+    }
+    return saved;
+  });
   const [session, setUser] = useState(getUserSession);
   const [adminSession, setAdmin] = useState(getAdminSession);
   const [appliedCoupon, setAppliedCoupon] = useState(() => {

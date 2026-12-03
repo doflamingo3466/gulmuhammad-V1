@@ -22,6 +22,7 @@ import CustomersAdmin from './admin/CustomersAdmin';
 import CouponsAdmin from './admin/CouponsAdmin';
 import MessagesAdmin from './admin/MessagesAdmin';
 import ReviewsAdmin from './admin/ReviewsAdmin';
+import SiteContentAdmin from './admin/SiteContentAdmin';
 import './styles/main.css';
 
 // Apply the saved storefront theme before the first paint, including direct admin routes.
@@ -56,6 +57,7 @@ function StoreRoutes() {
       <Route path="coupons" element={<CouponsAdmin />}/>
       <Route path="messages" element={<MessagesAdmin />}/>
       <Route path="reviews" element={<ReviewsAdmin />}/>
+      <Route path="website" element={<SiteContentAdmin />}/>
     </Route>
 
     <Route path="*" element={<Navigate to="/" replace/>}/>

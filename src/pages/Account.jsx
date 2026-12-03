@@ -15,7 +15,7 @@ function ReviewForm({ order, item, existing, onSave }) {
   }
   return <div className="customer-review-card">
     <div className="customer-review-top"><div><b>{item.name}</b><small>Order {order.id} · Delivered</small></div>{existing && !editing && <span className="review-published">Published</span>}</div>
-    {existing && !editing ? <><div className="stars">{'★'.repeat(existing.rating)}{'☆'.repeat(5-existing.rating)}</div><b>{existing.title}</b><p>{existing.body}</p>{existing.adminReply && <div className="customer-admin-reply"><b>Atelier response</b><p>{existing.adminReply}</p></div>}<button className="text-link" type="button" onClick={() => setEditing(true)}>Edit your review</button></> :
+    {existing && !editing ? <><div className="stars">{'★'.repeat(existing.rating)}{'☆'.repeat(5-existing.rating)}</div><b>{existing.title}</b><p>{existing.body}</p>{existing.adminReply && <div className="customer-admin-reply"><b>Shoemakers response</b><p>{existing.adminReply}</p></div>}<button className="text-link" type="button" onClick={() => setEditing(true)}>Edit your review</button></> :
       <form className="customer-review-form" onSubmit={submit}>
         <label>Your rating</label><div className="rating-picker" role="group" aria-label="Choose a rating">{[1,2,3,4,5].map(value => <button key={value} type="button" className={value <= rating ? 'selected' : ''} onClick={() => setRating(value)} aria-label={`${value} stars`}>★</button>)}</div>
         <label>Review title<input value={title} onChange={event => setTitle(event.target.value)} maxLength={70} placeholder="What stood out about this pair?" required/></label>
@@ -31,6 +31,8 @@ export default function Account() {
   const [mode, setMode] = useState('signin');
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [notice, setNotice] = useState({ type: '', text: '' });
+  const [profileDraft, setProfileDraft] = useState({ name: session?.name || '', phone: '' });
+  const [profileSaved, setProfileSaved] = useState(false);
   const navigate = useNavigate();
   const orders = session ? (db.orders || []).filter(order => String(order.email || '').trim().toLowerCase() === String(session.email || '').trim().toLowerCase()) : [];
   const lifetimeSpend = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
@@ -98,10 +100,11 @@ export default function Account() {
 
   if (session) return <div className="wrap account-dashboard">
     <div className="account-welcome"><div><p className="eyebrow">YOUR ACCOUNT</p><h1>Welcome back, {session.name || 'Customer'}.</h1><p>Your orders and account details, together in one place.</p></div><button className="btn btn-light" onClick={() => { logout(); navigate('/'); }}>Sign out</button></div>
-    <div className="account-stats"><article><span>ACCOUNT EMAIL</span><b>{session.email}</b></article><article><span>ORDERS PLACED</span><b>{orders.length}</b></article><article><span>LIFETIME SPENDING</span><b>${lifetimeSpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></article></div>
+    <section className="account-profile-panel"><div><span className="eyebrow">PERSONAL DETAILS</span><h2>Your profile</h2><p>Keep your contact details up to date for smoother order updates.</p></div><form onSubmit={event => { event.preventDefault(); const users = (db.users || []).map(user => String(user.email).toLowerCase() === String(session.email).toLowerCase() ? { ...user, name: profileDraft.name.trim(), phone: profileDraft.phone.trim() } : user); setDb({ ...db, users }); login({ ...session, name: profileDraft.name.trim(), phone: profileDraft.phone.trim() }); setProfileSaved(true); }}><label>Full name<input value={profileDraft.name} onChange={event => setProfileDraft({ ...profileDraft, name: event.target.value })} required/></label><label>Phone number<input value={profileDraft.phone} onChange={event => setProfileDraft({ ...profileDraft, phone: event.target.value })} placeholder="03XX XXXXXXX" inputMode="tel"/></label><button className="btn btn-dark">Save profile</button>{profileSaved && <small className="profile-saved">Your details have been updated.</small>}</form></section>
+    <div className="account-stats"><article><span>ACCOUNT EMAIL</span><b>{session.email}</b></article><article><span>ORDERS PLACED</span><b>{orders.length}</b></article><article><span>LIFETIME SPENDING</span><b>PKR {lifetimeSpend.toLocaleString('en-PK')}</b></article></div>
     <section className="account-orders"><div className="account-section-title"><h2>Order history</h2><Link to="/collections/all">Continue shopping ↗</Link></div>
       {orders.length ? orders.map(order => <article className="account-order-wrap" key={order.id}>
-        <div className="account-order"><div><small>ORDER REFERENCE</small><b>{order.id}</b></div><div><small>DATE</small><b>{new Date(order.date).toLocaleDateString()}</b></div><div><small>STATUS</small><b className="order-status">{order.status}</b></div><div><small>ORDER TOTAL</small><b>${Number(order.total).toFixed(2)}</b></div></div>
+        <div className="account-order"><div><small>ORDER REFERENCE</small><b>{order.id}</b></div><div><small>DATE</small><b>{new Date(order.date).toLocaleDateString()}</b></div><div><small>STATUS</small><b className="order-status">{order.status}</b></div><div><small>ORDER TOTAL</small><b>PKR {Number(order.total).toLocaleString('en-PK')}</b></div></div>
         {String(order.status || '').toLowerCase() === 'delivered' && <div className="order-review-area"><p className="review-invite">Your order has arrived. Tell others how your pair feels.</p>{(order.items || []).map(item => {
           const reviewId = `${order.id}-${item.id}-${String(item.size || '').replace(/\s/g, '')}`;
           const existing = (db.reviews || []).find(review => review.id === reviewId);

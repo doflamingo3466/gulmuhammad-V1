@@ -1,4 +1,4 @@
-# Gul Muhammad Atelier — V5
+# Gul Muhammad Shoemakers — V11
 
 A responsive React + Vite footwear storefront with a LocalStorage-powered demo admin dashboard. The code is grouped by responsibility so you can copy and reuse components without moving the whole application.
 
@@ -11,7 +11,7 @@ A responsive React + Vite footwear storefront with a LocalStorage-powered demo a
 ## Run locally
 
 1. Extract this ZIP.
-2. Open the `gul-muhammad-atelier` folder in VS Code.
+2. Open the `gul-muhammad-shoemakers` folder in VS Code.
 3. Open the VS Code terminal in that folder.
 4. Install dependencies and start Vite:
 
@@ -39,9 +39,13 @@ npm run format
 
 - Route: `/admin/login`
 - Email: `admin@gulmuhammad.pk`
-- Password: `admin123`
+- Password: `34663466`
 
 These are demo credentials only. Do not use this LocalStorage authentication for a real store or real customer data.
+
+## Pakistan checkout and PKR demo pricing
+
+The checkout is configured for Pakistan-only delivery details (street address, city and postal code) and offers Cash on Delivery or Advance Payment as demo-only choices. The V11 first-run migration converts the V9 USD demo catalog, cart and saved order amounts to PKR using a fixed illustrative rate of PKR 280 per USD. No payment is processed.
 
 ## Customer and admin sessions are separate
 
@@ -50,16 +54,22 @@ Customer sign-in is stored under `gm-user-session`; admin sign-in is stored unde
 ## Order management and customer spending
 
 - Open **Admin → Orders & Status**.
-- Select **View details** on any order to see customer name, email, phone, delivery address, city, country, item names, sizes, quantities, subtotal, coupon, discount and total.
+- Select **View details** on any order to see customer name, email, phone, Pakistan delivery address, city, postal code, payment method, item names, sizes, quantities, subtotal, coupon, discount and total.
 - The order status can be changed from the table or the detail view.
 - Customer lifetime spending is calculated from all saved orders matching the customer's email (case-insensitive), rather than a one-time value saved at registration. New orders therefore update the customer total automatically.
 - The customer's account page also displays lifetime spending and their order history.
 
 Older orders can only show the information that was originally saved. If a previous order did not contain a phone number, street address or item breakdown, the details view will label that field as unavailable; it cannot recreate information that was never stored.
 
+## Manage storefront content from the admin
+
+Open **Admin → Website Content** to edit the homepage hero eyebrow, headline and description, About page headline and introduction, and add, remove or replace hero carousel images using direct image URLs. Changes are saved in browser LocalStorage and appear on the storefront.
+
+The collection page includes department, footwear style, seasonal collection, material/fabric, search and price sorting filters. Product cards support an alternate image on hover; add its URL in **Admin → Catalog & Stock**. Products can be assigned a Summer, Winter or All Season label and a material/fabric value.
+
 ## Change homepage slider and common images
 
-Edit `src/data/homeSlides.js` to add, remove or reorder hero slides. Each slide has:
+Edit `src/data/homeSlides.js` to add, remove or reorder default hero slides when not using the admin content editor. Each slide has:
 
 ```js
 {
@@ -77,7 +87,7 @@ Product images and starter products are in `src/data/products.js`. Admin-created
 ## Main project structure
 
 ```text
-gul-muhammad-atelier/
+gul-muhammad-shoemakers/
 ├── public/
 │   └── assets/                 # Logo and static assets
 ├── src/
@@ -106,7 +116,7 @@ Create a new empty GitHub repository, then run these commands from the project r
 ```bash
 git init
 git add .
-git commit -m "Add Gul Muhammad Atelier storefront"
+git commit -m "Add Gul Muhammad Shoemakers storefront"
 git branch -M main
 git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 git push -u origin main

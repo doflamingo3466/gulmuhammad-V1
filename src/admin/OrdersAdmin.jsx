@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../context/StoreContext';
 
 const statuses = ['Pending', 'Confirmed', 'In Lasting', 'Shipped', 'Delivered', 'Cancelled'];
-const money = value => `$${Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
 
 export default function OrdersAdmin() {
   const { db, setDb } = useStore();
@@ -23,7 +23,7 @@ export default function OrdersAdmin() {
         <tbody>{db.orders.map(order => <tr key={order.id}>
           <td><b>{order.id}</b><small className="cell-sub">{order.date ? new Date(order.date).toLocaleDateString() : '—'}</small></td>
           <td><b>{order.name || '—'}</b><small className="cell-sub">{order.email || '—'}</small></td>
-          <td>{[order.city, order.country].filter(Boolean).join(', ') || '—'}</td>
+          <td>{[order.city, order.postalCode].filter(Boolean).join(' · ') || '—'}</td>
           <td>{money(order.total)}</td>
           <td><select aria-label={`Status for ${order.id}`} value={order.status || 'Pending'} onChange={event => updateStatus(order.id, event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></td>
           <td><button className="order-detail-button" type="button" onClick={() => setSelectedOrderId(order.id)}>View details ↗</button></td>
@@ -43,7 +43,7 @@ export default function OrdersAdmin() {
           <section><h3>Delivery address</h3><dl>
             <dt>Street address</dt><dd>{selectedOrder.address || 'Not provided'}</dd>
             <dt>City</dt><dd>{selectedOrder.city || 'Not provided'}</dd>
-            <dt>Country</dt><dd>{selectedOrder.country || 'Not provided'}</dd>
+            <dt>Postal code</dt><dd>{selectedOrder.postalCode || 'Not provided'}</dd><dt>Payment method</dt><dd>{selectedOrder.paymentMethod || 'Not specified'}</dd>
           </dl></section>
         </div>
         <section className="order-detail-items"><h3>Items ordered</h3>

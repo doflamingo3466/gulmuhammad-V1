@@ -48,8 +48,8 @@ export default function Header() {
   return <>
     <div className="utility">
       <span>EST. 1968 · BESPOKE SHOEMAKERS</span>
-      <span>COMPLIMENTARY CEDAR SHOE TREES OVER $250</span>
-      <span>FREE GLOBAL SHIPPING</span>
+      <span>{db.siteContent?.announcement || 'COMPLIMENTARY DELIVERY ON SELECTED ORDERS'}</span>
+      <span>DELIVERY ACROSS PAKISTAN</span>
     </div>
 
     {db.ribbon?.active && <div className="promo-ribbon">
@@ -87,12 +87,12 @@ export default function Header() {
             <div className="mega-menu-note">
               <span>EST. 1968</span>
               <b>Crafted with intention.<br />Worn with distinction.</b>
-              <small>DISCOVER THE ATELIER</small>
+              <small>DISCOVER THE SHOEMAKERS</small>
             </div>
           </div>
         </div>)}
         <Link to="/sale" className="sale-nav-link" onClick={closeMenu}>Sale</Link>
-        <Link to="/about" onClick={closeMenu}>Our Atelier</Link>
+        <Link to="/about" onClick={closeMenu}>Our Story</Link>
         <Link to="/contact" onClick={closeMenu}>Contact</Link>
       </nav>
 

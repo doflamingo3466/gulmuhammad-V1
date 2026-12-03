@@ -1,5 +1,5 @@
 // Browser storage helpers. Admin and customer sessions deliberately use separate keys.
-export const STORE_KEY = 'gm-atelier-v2';
+export const STORE_KEY = 'gm-shoemakers-v2';
 export const USER_SESSION_KEY = 'gm-user-session';
 export const ADMIN_SESSION_KEY = 'gm-admin-session';
 export const CART_KEY = 'gm-cart';
@@ -8,9 +8,11 @@ const seed = {
   products: null,
   users: [],
   orders: [],
-  coupons: [{ code: 'ATELIER15', discount: 15, active: true }],
+  coupons: [{ code: 'SHOEMAKERS15', discount: 15, active: true }],
   reviews: [],
-  ribbon: { active: true, text: '15% OFF YOUR FIRST GOODYEAR-WELTED PAIR', code: 'ATELIER15' },
+  ribbon: { active: true, text: '15% OFF YOUR FIRST GOODYEAR-WELTED PAIR', code: 'SHOEMAKERS15' },
+  siteContent: { heroEyebrow: 'THE NEW SEASON EDIT · 2026', heroTitle: 'Crafted for\nEvery Step.', heroDescription: 'Discover handcrafted leather footwear, thoughtfully designed in Pakistan for everyday distinction and the moments that matter.', aboutTitle: 'Three Generations of Master Craft.', aboutDescription: 'Rooted in heritage and shaped by skilled hands, Gul Muhammad creates considered footwear with lasting comfort, character and purpose.' },
+  heroSlides: [],
 };
 
 function readJson(key, fallback) {

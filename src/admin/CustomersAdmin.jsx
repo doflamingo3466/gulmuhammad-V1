@@ -1,6 +1,6 @@
 import { useStore } from '../context/StoreContext';
 
-const money = value => `$${Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
 const normalizeEmail = email => String(email || '').trim().toLowerCase();
 
 export default function CustomersAdmin() {
@@ -12,7 +12,7 @@ export default function CustomersAdmin() {
   });
 
   return <div className="admin-content">
-    <div className="admin-page-title"><div><h1>Atelier Customers</h1><p>Lifetime spending is calculated from every order associated with each customer's email.</p></div></div>
+    <div className="admin-page-title"><div><h1>Shoemakers Customers</h1><p>Lifetime spending is calculated from every order associated with each customer's email.</p></div></div>
     <section className="admin-panel table-panel"><div className="table-scroll"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>ORDERS</th><th>LIFETIME SPEND</th><th>LAST ORDER</th></tr></thead><tbody>
       {customers.map(customer => <tr key={normalizeEmail(customer.email)}><td>{customer.name}</td><td>{customer.email}</td><td>{customer.orderCount}</td><td><b>{money(customer.lifetimeSpend)}</b></td><td>{customer.lastOrder ? new Date(customer.lastOrder).toLocaleDateString() : '—'}</td></tr>)}
     </tbody></table></div>{!customers.length && <p className="admin-empty">No customer accounts registered yet.</p>}</section>
