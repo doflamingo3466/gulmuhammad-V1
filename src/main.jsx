@@ -28,7 +28,8 @@ import './styles/main.css';
 
 // Apply the saved storefront theme before the first paint, including direct admin routes.
 if (typeof window !== 'undefined') {
-  document.documentElement.dataset.theme = localStorage.getItem('gm-theme') || 'light';
+  const savedTheme = localStorage.getItem('gm-theme-mode-v18') || 'system';
+  document.documentElement.dataset.theme = savedTheme === 'system' ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : savedTheme;
 }
 function AdminGuard({ children }) {
     const { adminSession } = useStore();
@@ -48,6 +49,7 @@ function StoreRoutes() {
     <Route path="/contact" element={<SiteLayout><Contact /></SiteLayout>}/>
     <Route path="/delivery" element={<SiteLayout><StorePolicy type="delivery" /></SiteLayout>}/>
     <Route path="/returns" element={<SiteLayout><StorePolicy type="returns" /></SiteLayout>}/>
+    <Route path="/policies" element={<SiteLayout><StorePolicy /></SiteLayout>}/>
     <Route path="/craft" element={<SiteLayout><About /></SiteLayout>}/>
     <Route path="/journal" element={<SiteLayout><About /></SiteLayout>}/>
 

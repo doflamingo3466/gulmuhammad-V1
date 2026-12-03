@@ -7,22 +7,33 @@ import { getSubcategories } from '../data/categories';
 const departments = ['Men', 'Women', 'Kids'];
 
 function readTheme() {
-  if (typeof window === 'undefined') return 'light';
-  return localStorage.getItem('gm-theme') || 'light';
+  if (typeof window === 'undefined') return 'system';
+  return localStorage.getItem('gm-theme-mode-v18') || 'system';
+}
+
+function systemTheme() {
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export default function Header() {
   const { cartCount, db } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [theme, setTheme] = useState(readTheme);
+  const [themeMode, setThemeMode] = useState(readTheme);
+  const [theme, setTheme] = useState(() => readTheme() === 'system' ? systemTheme() : readTheme());
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('gm-theme', theme);
-  }, [theme]);
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const apply = () => setTheme(themeMode === 'system' ? (media?.matches ? 'dark' : 'light') : themeMode);
+    apply();
+    media?.addEventListener?.('change', apply);
+    localStorage.setItem('gm-theme-mode-v18', themeMode);
+    return () => media?.removeEventListener?.('change', apply);
+  }, [themeMode]);
+
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   function closeMenu() {
     setMenuOpen(false);
@@ -42,7 +53,7 @@ export default function Header() {
   }
 
   function toggleTheme() {
-    setTheme(current => current === 'light' ? 'dark' : 'light');
+    setThemeMode(current => current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system');
   }
 
   return <>
@@ -62,7 +73,7 @@ export default function Header() {
       </button>
 
       <Link to="/" className="brand" onClick={closeMenu}>
-        <img src="/assets/gul-muhammad-logo.png" alt="Gul Muhammad logo"/>
+        <img src="/assets/gul-muhammad-symbol-dark.png" alt="Gul Muhammad Shoemakers logo"/>
         <span>GUL MUHAMMAD<small>SHOEMAKERS · EST. 1968</small></span>
       </Link>
 
@@ -94,14 +105,15 @@ export default function Header() {
         <Link to="/sale" className="sale-nav-link" onClick={closeMenu}>Sale</Link>
         <Link to="/about" onClick={closeMenu}>Our Story</Link>
         <Link to="/contact" onClick={closeMenu}>Contact</Link>
+        <Link to="/policies" onClick={closeMenu}>Policies</Link>
       </nav>
 
       <div className="header-actions">
         <button className="icon-btn" onClick={openSearch} aria-label="Search"><Search /></button>
         <Link className="icon-btn" to="/account" aria-label="Account"><User /></Link>
-        <button className={`theme-switch ${theme === 'dark' ? 'is-dark' : ''}`} onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>
+        <button className={`theme-switch ${theme === 'dark' ? 'is-dark' : ''}`} onClick={toggleTheme} aria-label={`Appearance: ${themeMode}. Tap to cycle system, light and dark.`} aria-pressed={theme === 'dark'} title={`Appearance: ${themeMode}`}>
           <span className="theme-switch-track"><Sun className="theme-sun" size={13}/><Moon className="theme-moon" size={13}/><span className="theme-switch-thumb"/></span>
-          <span className="theme-switch-label">{theme === 'dark' ? 'DARK' : 'LIGHT'}</span>
+          <span className="theme-switch-label">{themeMode === 'system' ? 'AUTO' : theme.toUpperCase()}</span>
         </button>
         <Link className="bag-link" to="/bag"><ShoppingBag /><span>Bag ({cartCount})</span></Link>
       </div>
@@ -120,6 +132,7 @@ export default function Header() {
       <button type="button" onClick={openSearch} className={searchOpen ? 'active' : ''} aria-pressed={searchOpen}><Search/><span>Search</span></button>
       <Link to="/account" onClick={closeMenu} className={location.pathname === '/account' ? 'active' : ''}><User/><span>Account</span></Link>
       <Link to="/bag" onClick={closeMenu} className={`dock-bag ${location.pathname === '/bag' ? 'active' : ''}`}><ShoppingBag/><span>Bag</span>{cartCount > 0 && <i>{cartCount}</i>}</Link>
+      <button type="button" onClick={toggleTheme} aria-label={`Appearance ${themeMode}; tap to change`}><span className="dock-theme-icon">{theme === 'dark' ? <Moon/> : <Sun/>}</span><span>{themeMode === 'system' ? 'Auto' : theme === 'dark' ? 'Dark' : 'Light'}</span></button>
     </nav>
   </>;
 }

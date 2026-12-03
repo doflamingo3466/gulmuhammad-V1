@@ -7,6 +7,7 @@ import {
 } from '../services/storage';
 
 const StoreContext = createContext(null);
+const clampCatalogPrice = value => Math.min(34000, Math.max(3499, Math.round(Number(value) || 3499)));
 
 export function StoreProvider({ children }) {
   const [db, setDb] = useState(() => {
@@ -16,7 +17,7 @@ export function StoreProvider({ children }) {
     const currencyProducts = saved.products?.length ? (migrated ? saved.products : saved.products.map(p => ({ ...p, price: convert(p.price), salePrice: p.salePrice ? convert(p.salePrice) : p.salePrice, oldPrice: p.oldPrice ? convert(p.oldPrice) : p.oldPrice }))) : [];
     const catalogMigrated = localStorage.getItem('gm-catalog-v12') === 'done';
     const seedIds = new Set(seedProducts.map(p => p.id));
-    // Replace the previous bundled demo catalog with the new 30-style edit while preserving custom admin-added SKUs.
+    // Refresh the 30-style catalog while preserving custom admin-added SKUs.
     const existingProducts = catalogMigrated ? currencyProducts : currencyProducts.filter(p => !seedIds.has(p.id) && !/^GM-0\d{2}$/.test(String(p.id)));
     const priceMigrated = localStorage.getItem('gm-price-v17') === 'done';
     const seedById = new Map(seedProducts.map(product => [product.id, product]));
@@ -25,7 +26,8 @@ export function StoreProvider({ children }) {
       return seed ? { ...product, price: seed.price, oldPrice: seed.oldPrice } : product;
     });
     const existingIds = new Set(refreshedProducts.map(p => p.id));
-    const products = [...refreshedProducts, ...seedProducts.filter(p => !existingIds.has(p.id))];
+    const normalizeProduct = p => ({ ...p, price: clampCatalogPrice(p.price), ...(p.oldPrice ? { oldPrice: clampCatalogPrice(p.oldPrice) } : {}), ...(p.salePrice ? { salePrice: clampCatalogPrice(p.salePrice) } : {}), stock: Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : 10 });
+    const products = [...refreshedProducts.map(normalizeProduct), ...seedProducts.filter(p => !existingIds.has(p.id)).map(normalizeProduct)];
     if (!catalogMigrated) localStorage.setItem('gm-catalog-v12', 'done');
     if (!priceMigrated) localStorage.setItem('gm-price-v17', 'done');
     const next = { ...saved, products, coupons: saved.coupons || [], orders: migrated ? (saved.orders || []) : (saved.orders || []).map(o => ({ ...o, subtotal: convert(o.subtotal), discount: convert(o.discount), total: convert(o.total), items: (o.items || []).map(i => ({ ...i, price: convert(i.price) })) })), users: saved.users || [], siteContent: saved.siteContent || {}, heroSlides: saved.heroSlides || [] };
@@ -35,10 +37,10 @@ export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => {
     const saved = getCart();
     if (localStorage.getItem('gm-currency-pkr-v10') === 'done' && !localStorage.getItem('gm-cart-pkr-v10')) {
-      const converted = saved.map(item => ({ ...item, price: Math.round(Number(item.price || 0) * 280), salePrice: item.salePrice ? Math.round(Number(item.salePrice) * 280) : item.salePrice }));
+      const converted = saved.map(item => ({ ...item, price: clampCatalogPrice(Math.round(Number(item.price || 0) * 280)), ...(item.salePrice ? { salePrice: clampCatalogPrice(Math.round(Number(item.salePrice) * 280)) } : {}), qty: Math.max(1, Math.floor(Number(item.qty) || 1)) }));
       saveCart(converted); localStorage.setItem('gm-cart-pkr-v10', 'done'); return converted;
     }
-    return saved;
+    return saved.map(item => ({ ...item, price: clampCatalogPrice(item.price), ...(item.salePrice ? { salePrice: clampCatalogPrice(item.salePrice) } : {}), qty: Math.max(1, Math.floor(Number(item.qty) || 1)) }));
   });
   const [session, setUser] = useState(getUserSession);
   const [adminSession, setAdmin] = useState(getAdminSession);
@@ -90,12 +92,15 @@ export function StoreProvider({ children }) {
     removeCoupon() { setAppliedCoupon(null); },
     addToCart(product, size) {
       setCart(current => {
+        const stock = Math.max(0, Number(db.products.find(item => item.id === product.id)?.stock ?? 10));
         const index = current.findIndex(item => item.id === product.id && item.size === size);
+        const alreadyInBag = current.filter(item => item.id === product.id).reduce((sum, item) => sum + Number(item.qty || 0), 0);
+        if (alreadyInBag >= stock) return current;
         if (index >= 0) return current.map((item, i) => i === index ? { ...item, qty: item.qty + 1 } : item);
-        return [...current, { ...product, size, qty: 1 }];
+        return [...current, { ...product, price: clampCatalogPrice(product.price), size, qty: 1 }];
       });
     },
-    updateQty(id, size, qty) { setCart(current => qty < 1 ? current.filter(item => !(item.id === id && item.size === size)) : current.map(item => item.id === id && item.size === size ? { ...item, qty } : item)); },
+    updateQty(id, size, qty) { setCart(current => { const stock = Math.max(0, Number(db.products.find(item => item.id === id)?.stock ?? 10)); const otherSizes = current.filter(item => item.id === id && item.size !== size).reduce((sum, item) => sum + Number(item.qty || 0), 0); const safeQty = Math.min(Math.max(0, Math.floor(Number(qty) || 0)), Math.max(0, stock - otherSizes)); return safeQty < 1 ? current.filter(item => !(item.id === id && item.size === size)) : current.map(item => item.id === id && item.size === size ? { ...item, qty: safeQty } : item); }); },
     removeFromCart(id, size) { setCart(current => current.filter(item => !(item.id === id && item.size === size))); },
     cartCount: cart.reduce((sum, item) => sum + item.qty, 0),
   }), [db, cart, session, adminSession, appliedCoupon, subtotal, discountAmount, total]);

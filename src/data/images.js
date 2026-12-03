@@ -1,7 +1,7 @@
 // Shared image library. Replace URLs here to update common storefront photography.
 // Keep direct image URLs (jpg/webp/png) so Vercel can serve the site without a backend.
 const images = {
-  logo: '/assets/gul-muhammad-logo.png',
+  logo: '/assets/gul-muhammad-symbol-dark.png',
   departments: {
     men: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=1200&q=85',
     women: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1200&q=85',

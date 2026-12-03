@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { ArrowUpRight, Package, ClipboardList, Users, Tag, ImagePlus, PencilLine } from '../components/Icons';
-import ReceiptButton from '../components/ReceiptButton';
+import SalesReport from './SalesReport';
 
 const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
 
@@ -11,13 +11,13 @@ export default function Dashboard() {
   const orders = db.orders || [];
   const products = db.products || [];
   const customers = db.users || [];
-  const pending = orders.filter(order => ['pending', 'processing'].includes(String(order.status || '').toLowerCase())).length;
+  const pending = orders.filter(order => ['pending', 'confirmed', 'in lasting', 'shipped', 'processing'].includes(String(order.status || '').toLowerCase())).length;
   const stock = useMemo(() => ({
     men: products.filter(product => product.department === 'Men').length,
     women: products.filter(product => product.department === 'Women').length,
     kids: products.filter(product => product.department === 'Kids').length,
   }), [products]);
-  const fulfilment = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(status => ({
+  const fulfilment = ['Pending', 'Confirmed', 'In Lasting', 'Shipped', 'Delivered', 'Cancelled'].map(status => ({
     status,
     count: orders.filter(order => String(order.status || '').toLowerCase() === status.toLowerCase()).length,
   }));
@@ -34,7 +34,7 @@ export default function Dashboard() {
       <article><span>ACTIVE FOOTWEAR STYLES</span><b>{products.length}</b><small>Across all departments</small><i>03 / COLLECTION</i></article>
     </section>
 
-    <div className="dashboard-editorial-grid">
+    <SalesReport orders={orders} users={customers}/><div className="dashboard-editorial-grid">
       <section className="admin-panel dashboard-fulfilment">
         <div className="panel-heading"><div><span className="eyebrow">ORDER ROOM</span><h2>Fulfilment overview</h2></div><Link to="/admin/orders">Manage orders ↗</Link></div>
         {fulfilment.map(item => <div className="fulfilment-line" key={item.status}><span>{item.status}</span><b>{item.count} orders</b></div>)}
@@ -47,7 +47,7 @@ export default function Dashboard() {
 
       <section className="admin-panel dashboard-recent-orders">
         <div className="panel-heading"><div><span className="eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2></div><Link to="/admin/orders">All orders ↗</Link></div>
-        {orders.slice(0, 5).map(order => <div className="dashboard-order-row" key={order.id}><div><b>{order.id}</b><small>{order.name || 'Customer'} · {order.city || 'Pakistan'}</small></div><strong>{money(order.total)}</strong><span>{order.status || 'Pending'}</span><ReceiptButton order={order}/></div>)}
+        {orders.slice(0, 5).map(order => <div className="dashboard-order-row" key={order.id}><div><b>{order.id}</b><small>{order.name || 'Customer'} · {order.city || 'Pakistan'}</small></div><strong>{money(order.total)}</strong><span>{order.status || 'Pending'}</span></div>)}
         {!orders.length && <div className="dashboard-empty"><ClipboardList size={25}/><b>No orders just yet</b><p>New customer orders will appear here.</p></div>}
       </section>
 

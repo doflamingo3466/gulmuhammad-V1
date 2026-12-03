@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { Plus, Trash2, Edit3 } from '../components/Icons';
 import { departments, getSubcategories, inferSubcategory } from '../data/categories';
-const blank = { id: '', name: '', department: 'Men', subCategory: 'Formal', category: 'Oxfords', price: '', onSale: false, salePrice: '', saleLabel: 'SHOEMAKERS SALE', color: '', material: 'Full-grain leather', season: 'Winter', secondaryImage: '', construction: 'Goodyear welt', sizes: 'UK 6, UK 7, UK 8, UK 9, UK 10', image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=900&q=85', description: 'Hand-finished leather footwear from the Gul Muhammad shoemakers.' };
+const blank = { id: '', name: '', department: 'Men', subCategory: 'Formal', category: 'Oxfords', price: '', stock: 10, onSale: false, salePrice: '', saleLabel: 'SHOEMAKERS SALE', color: '', material: 'Full-grain leather', season: 'Winter', secondaryImage: '', construction: 'Goodyear welt', sizes: 'UK 6, UK 7, UK 8, UK 9, UK 10', image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=900&q=85', description: 'Hand-finished leather footwear from the Gul Muhammad shoemakers.' };
 export default function ProductsAdmin() {
     const { db, setDb } = useStore();
     const [form, setForm] = useState(blank);
@@ -10,13 +10,13 @@ export default function ProductsAdmin() {
     function updateField(key, value) { setForm(current => ({ ...current, [key]: value, ...(key === 'department' ? { subCategory: getSubcategories(value)[0] } : {}) })); }
     function save(e) {
         e.preventDefault();
-        const p = { ...form, price: Number(form.price), salePrice: form.salePrice === '' ? 0 : Number(form.salePrice), onSale: Boolean(form.onSale), sizes: typeof form.sizes === 'string' ? form.sizes.split(',').map(x => x.trim()).filter(Boolean) : form.sizes };
+        const p = { ...form, price: Math.min(34000, Math.max(3499, Number(form.price))), stock: Math.max(0, Math.floor(Number(form.stock || 0))), salePrice: form.salePrice === '' ? 0 : Math.min(34000, Math.max(3499, Number(form.salePrice))), onSale: Boolean(form.onSale), sizes: typeof form.sizes === 'string' ? form.sizes.split(',').map(x => x.trim()).filter(Boolean) : form.sizes };
         const exists = db.products.some(x => x.id === p.id);
         setDb({ ...db, products: exists ? db.products.map(x => x.id === p.id ? p : x) : [p, ...db.products] });
         setForm(blank);
         setEditing(false);
     }
-    function edit(p) { setForm({ ...p, salePrice: p.salePrice || '', saleLabel: p.saleLabel || 'SHOEMAKERS SALE', subCategory: inferSubcategory(p), sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes, season: p.season || 'Winter', secondaryImage: p.secondaryImage || '' }); setEditing(true); window.scrollTo(0, 0); }
+    function edit(p) { setForm({ ...p, stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10, salePrice: p.salePrice || '', saleLabel: p.saleLabel || 'SHOEMAKERS SALE', subCategory: inferSubcategory(p), sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes, season: p.season || 'Winter', secondaryImage: p.secondaryImage || '' }); setEditing(true); window.scrollTo(0, 0); }
     function remove(id) { if (confirm('Remove this product?'))
         setDb({ ...db, products: db.products.filter(x => x.id !== id) }); }
     return <div className="admin-content">
@@ -30,8 +30,9 @@ export default function ProductsAdmin() {
         <label>Department<select value={form.department} onChange={e => updateField('department', e.target.value)}>{departments.map(d => <option key={d}>{d}</option>)}</select></label>
         <label>Subcategory<select value={form.subCategory} onChange={e => updateField('subCategory', e.target.value)}>{getSubcategories(form.department).map(c => <option key={c}>{c}</option>)}</select></label>
         <label>Footwear Style / Type<input required value={form.category} onChange={e => updateField('category', e.target.value)} placeholder="Oxfords, Loafers, Sandals…"/><small className="field-help">Specific style shown as a product detail/filter.</small></label>
-        <label>Regular Price (PKR)<input type="number" min="0" step="0.01" required value={form.price} onChange={e => updateField('price', e.target.value)}/></label>
-        <label className="sale-toggle">Sale price (PKR)<input type="number" min="0" step="0.01" value={form.salePrice} onChange={e => updateField('salePrice', e.target.value)} placeholder="Leave blank when not on sale"/><small className="field-help">Enter a lower price to feature this item on the Sale page.</small></label>
+        <label>Regular Price (PKR)<input type="number" min="3499" max="34000" step="1" required value={form.price} onChange={e => updateField('price', e.target.value)}/></label>
+        <label>Stock Quantity<input type="number" min="0" step="1" required value={form.stock} onChange={e => updateField('stock', e.target.value)}/><small className="field-help">Number of pairs currently available. Use 0 for out of stock.</small></label>
+        <label className="sale-toggle">Sale price (PKR)<input type="number" min="3499" max="34000" step="1" value={form.salePrice} onChange={e => updateField('salePrice', e.target.value)} placeholder="Leave blank when not on sale"/><small className="field-help">Enter a lower price to feature this item on the Sale page.</small></label>
         <label className="check-line"><input type="checkbox" checked={!!form.onSale} onChange={e => updateField('onSale', e.target.checked)}/> Show this product on the Sale page</label>
         <label>Sale badge text<input value={form.saleLabel || 'SHOEMAKERS SALE'} onChange={e => updateField('saleLabel', e.target.value)}/></label>
         <label>Leather Material & Color<input value={form.color} onChange={e => updateField('color', e.target.value)}/></label>
@@ -46,6 +47,6 @@ export default function ProductsAdmin() {
       <div className="admin-category-preview"><span className="eyebrow">CUSTOMER-FACING PLACEMENT</span><b>{form.department} <span>›</span> {form.subCategory} <span>›</span> {form.category || 'Footwear style'}</b></div>
       <div className="admin-form-actions"><button className="btn btn-dark">{editing ? 'Save Changes' : 'Publish Product'} ↗</button>{editing && <button type="button" className="btn btn-light" onClick={() => { setForm(blank); setEditing(false); }}>Cancel</button>}</div>
     </form>
-    <section className="admin-panel table-panel"><div className="panel-heading"><h2>Active Footwear Catalog</h2></div><div className="table-scroll"><table><thead><tr><th>SKU</th><th>PRODUCT</th><th>DEPARTMENT</th><th>SUBCATEGORY</th><th>STYLE</th><th>PRICE</th><th>SALE</th><th>ACTIONS</th></tr></thead><tbody>{db.products.map(p => <tr key={p.id}><td>{p.id}</td><td><div className="table-product"><img src={p.image} alt=""/><b>{p.name}</b></div></td><td>{p.department}</td><td>{inferSubcategory(p)}</td><td>{p.category}</td><td>PKR {Number(p.price).toLocaleString('en-PK')}</td><td>{p.onSale && Number(p.salePrice) > 0 ? `PKR ${Number(p.salePrice).toLocaleString('en-PK')}` : '—'}</td><td><button type="button" className="table-action" onClick={() => edit(p)} aria-label="Edit product"><Edit3 size={15}/></button><button type="button" className="table-action danger" onClick={() => remove(p.id)} aria-label="Delete product"><Trash2 size={15}/></button></td></tr>)}</tbody></table></div></section>
+    <section className="admin-panel table-panel"><div className="panel-heading"><h2>Active Footwear Catalog</h2></div><div className="table-scroll"><table><thead><tr><th>SKU</th><th>PRODUCT</th><th>DEPARTMENT</th><th>SUBCATEGORY</th><th>STYLE</th><th>PRICE</th><th>STOCK QTY</th><th>SALE</th><th>ACTIONS</th></tr></thead><tbody>{db.products.map(p => <tr key={p.id}><td>{p.id}</td><td><div className="table-product"><img src={p.image} alt=""/><b>{p.name}</b></div></td><td>{p.department}</td><td>{inferSubcategory(p)}</td><td>{p.category}</td><td>PKR {Number(p.price).toLocaleString('en-PK')}</td><td><span className={Number(p.stock ?? 10) <= 0 ? 'stock-empty' : Number(p.stock ?? 10) <= 5 ? 'stock-low' : ''}>{Number(p.stock ?? 10)} pairs</span></td><td>{p.onSale && Number(p.salePrice) > 0 ? `PKR ${Number(p.salePrice).toLocaleString('en-PK')}` : '—'}</td><td><button type="button" className="table-action" onClick={() => edit(p)} aria-label="Edit product"><Edit3 size={15}/></button><button type="button" className="table-action danger" onClick={() => remove(p.id)} aria-label="Delete product"><Trash2 size={15}/></button></td></tr>)}</tbody></table></div></section>
   </div>;
 }

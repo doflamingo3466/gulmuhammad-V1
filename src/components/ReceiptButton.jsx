@@ -1,29 +1,88 @@
 import { Download } from 'lucide-react';
-
-const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
-const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+import { jsPDF } from 'jspdf';
+import { addPdfFooter, drawBrandHeader, pdfDate, pdfMoney } from '../utils/pdfBrand';
 
 export default function ReceiptButton({ order }) {
   function downloadReceipt() {
-    const rows = (order.items || []).map(item => `
-      <tr><td><strong>${safe(item.name || 'Footwear')}</strong><small>Size: ${safe(item.size || '—')} · Quantity: ${Number(item.qty || 1)}</small></td>
-      <td>${money(Number(item.price || 0) * Number(item.qty || 1))}</td></tr>`).join('');
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Gul Muhammad Shoemakers — ${safe(order.id)}</title>
-    <style>
-      *{box-sizing:border-box}body{margin:0;padding:32px;background:#f4f0ed;color:#29151c;font:14px/1.55 Arial,sans-serif}.receipt{max-width:720px;margin:auto;background:#fff;padding:42px 48px;border:1px solid #e8ded8}
-      .brand{display:flex;align-items:center;gap:14px;border-bottom:2px solid #3c1424;padding-bottom:22px}.mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #a87942;color:#a87942;font:700 18px Georgia,serif}.brand h1{margin:0;color:#3c1424;font:700 20px Georgia,serif;letter-spacing:1px}.brand p{margin:4px 0 0;color:#8b777c;font-size:10px;letter-spacing:2px;text-transform:uppercase}
-      .heading{display:flex;justify-content:space-between;gap:20px;margin:28px 0}.heading h2{font:30px Georgia,serif;margin:0 0 5px}.muted{color:#88787b;font-size:12px}.details{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:18px 0;border-block:1px solid #eee5e0}.details b{display:block;margin-bottom:5px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9b805f}.details p{margin:2px 0}
-      table{width:100%;border-collapse:collapse;margin:24px 0}th{text-align:left;font-size:10px;letter-spacing:1px;color:#927d7e;text-transform:uppercase;padding:10px 0;border-bottom:1px solid #e9dfda}td{padding:15px 0;border-bottom:1px solid #f0e9e5;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}td small{display:block;color:#8b7c7f;margin-top:4px}.totals{width:min(300px,100%);margin-left:auto}.totals div{display:flex;justify-content:space-between;padding:7px 0}.totals .grand{border-top:2px solid #3c1424;margin-top:8px;padding-top:13px;font-size:17px;font-weight:bold}.footer{margin-top:35px;padding-top:18px;border-top:1px solid #eee5e0;text-align:center;color:#8b7c7f;font-size:11px}.footer strong{display:block;color:#3c1424;font:18px Georgia,serif;margin-bottom:5px}.print{display:block;margin:24px auto 0;border:0;background:#3c1424;color:#fff;padding:13px 22px;cursor:pointer}
-      @media print{body{padding:0;background:white}.receipt{border:0;padding:28px 32px}.print{display:none}}@media(max-width:560px){body{padding:10px}.receipt{padding:24px 20px}.heading{flex-direction:column}.details{grid-template-columns:1fr}}
-    </style></head><body><main class="receipt"><header class="brand"><div class="mark">GM</div><div><h1>GUL MUHAMMAD SHOEMAKERS</h1><p>Crafted with care · Made to be worn</p></div></header>
-    <section class="heading"><div><h2>Payment receipt</h2><div class="muted">Thank you for choosing our craftsmanship.</div></div><div><b>RECEIPT</b><div>${safe(order.id)}</div><div class="muted">${order.date ? new Date(order.date).toLocaleString('en-PK') : 'Date unavailable'}</div></div></section>
-    <section class="details"><div><b>Customer</b><p>${safe(order.name || 'Customer')}</p><p>${safe(order.email || '')}</p><p>${safe(order.phone || '')}</p></div><div><b>Delivery address</b><p>${safe(order.address || '')}</p><p>${safe([order.city, order.postalCode].filter(Boolean).join(', '))}</p><p>${safe(order.paymentMethod || 'Payment method not specified')}</p></div></section>
-    <table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>${rows || '<tr><td>Order details unavailable</td><td>—</td></tr>'}</tbody></table>
-    <section class="totals"><div><span>Subtotal</span><b>${money(order.subtotal)}</b></div><div><span>Discount${order.coupon ? ` (${safe(order.coupon)})` : ''}</span><b>−${money(order.discount)}</b></div><div class="grand"><span>Total</span><b>${money(order.total)}</b></div></section>
-    <footer class="footer"><strong>Gul Muhammad Shoemakers</strong>We appreciate your order. Keep this receipt for your records.</footer><button class="print" onclick="window.print()">Download / Save as PDF</button></main></body></html>`;
-    const receiptWindow = window.open('', '_blank', 'width=820,height=900');
-    if (!receiptWindow) { window.alert('Please allow pop-ups for this site to download your receipt.'); return; }
-    receiptWindow.document.open(); receiptWindow.document.write(html); receiptWindow.document.close();
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const status = order.status || 'Pending';
+    drawBrandHeader(doc, 'Official order receipt', order.id);
+    let y = 61;
+
+    doc.setFont('times', 'bold'); doc.setFontSize(22); doc.setTextColor(43, 12, 25);
+    doc.text('Thank you for your order.', 16, y);
+    y += 8;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 104, 104);
+    doc.text('Please retain this document for your purchase and delivery records.', 16, y);
+    y += 13;
+
+    doc.setFillColor(247, 242, 237); doc.roundedRect(16, y, pageWidth - 32, 23, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(142, 112, 77);
+    doc.text('ORDER REFERENCE', 21, y + 7); doc.text('ORDER DATE', 83, y + 7); doc.text('CURRENT STATUS', 145, y + 7);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(43, 12, 25);
+    doc.text(String(order.id || '—'), 21, y + 15);
+    doc.setFont('helvetica', 'normal'); doc.text(pdfDate(order.date), 83, y + 15);
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(status.toLowerCase() === 'cancelled' ? 160 : 45, status.toLowerCase() === 'cancelled' ? 55 : 112, status.toLowerCase() === 'cancelled' ? 65 : 75);
+    doc.text(String(status).toUpperCase(), 145, y + 15);
+    y += 34;
+
+    const section = (title, x, top, lines) => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(142, 112, 77); doc.text(title.toUpperCase(), x, top);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(43, 12, 25);
+      lines.forEach((line, index) => doc.text(String(line || '—'), x, top + 7 + index * 5, { maxWidth: 78 }));
+    };
+    section('Customer details', 16, y, [order.name || 'Customer', order.email || '', order.phone || '']);
+    section('Delivery details', 111, y, [order.address || 'Address not provided', [order.city, order.postalCode].filter(Boolean).join(' · '), 'Pakistan']);
+    y += 29;
+    section('Payment information', 16, y, [order.paymentMethod || 'Not specified', `Payment status: ${order.paymentStatus || (String(order.paymentMethod || '').toLowerCase().includes('cash') ? 'Payable on delivery' : 'Awaiting payment confirmation')}`, `Receipt generated: ${new Date().toLocaleString('en-PK')}`]);
+    section('Delivery progress', 111, y, [status === 'Cancelled' ? 'This order has been cancelled.' : `Current stage: ${status}`, status === 'Delivered' ? 'Delivery completed.' : 'Status reflects the latest admin update.', 'For assistance, contact the store.']);
+    y += 29;
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(142, 112, 77);
+    doc.text('PURCHASE SUMMARY', 16, y);
+    y += 6;
+    doc.setFillColor(43, 12, 25); doc.rect(16, y, pageWidth - 32, 9, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(255, 248, 241);
+    doc.text('PRODUCT / DETAILS', 20, y + 6); doc.text('QTY', 130, y + 6, { align: 'center' }); doc.text('UNIT PRICE', 153, y + 6, { align: 'right' }); doc.text('LINE TOTAL', pageWidth - 20, y + 6, { align: 'right' });
+    y += 9;
+    (order.items || []).forEach((item, index) => {
+      if (y > 255) { addPdfFooter(doc); doc.addPage(); drawBrandHeader(doc, 'Official order receipt', order.id); y = 60; }
+      const qty = Number(item.qty || 1); const price = Number(item.price || 0);
+      if (index % 2 === 0) { doc.setFillColor(249, 246, 243); doc.rect(16, y, pageWidth - 32, 15, 'F'); }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(43, 12, 25);
+      doc.text(String(item.name || 'Footwear'), 20, y + 6, { maxWidth: 92 });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(120, 104, 104);
+      doc.text(`SKU: ${item.id || '—'}  ·  Size: ${item.size || '—'}`, 20, y + 11, { maxWidth: 95 });
+      doc.setTextColor(43, 12, 25); doc.setFontSize(8);
+      doc.text(String(qty), 130, y + 8, { align: 'center' });
+      doc.text(pdfMoney(price), 153, y + 8, { align: 'right' });
+      doc.setFont('helvetica', 'bold'); doc.text(pdfMoney(price * qty), pageWidth - 20, y + 8, { align: 'right' });
+      y += 15;
+    });
+    if (y > 230) {
+      addPdfFooter(doc); doc.addPage(); drawBrandHeader(doc, 'Official order receipt', order.id); y = 61;
+    }
+    y += 7;
+    const totals = [
+      ['Subtotal', order.subtotal ?? (order.items || []).reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0)],
+      [`Discount${order.coupon ? ` (${order.coupon})` : ''}`, -Number(order.discount || 0)],
+      ['Delivery', Number(order.deliveryFee || 0)],
+    ];
+    totals.forEach(([label, amount]) => {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(100, 86, 86);
+      doc.text(label, pageWidth - 82, y); doc.setTextColor(43, 12, 25); doc.text(`${Number(amount) < 0 ? '−' : ''}${pdfMoney(Math.abs(Number(amount)))}`, pageWidth - 20, y, { align: 'right' }); y += 6;
+    });
+    doc.setDrawColor(43, 12, 25); doc.setLineWidth(.6); doc.line(pageWidth - 85, y, pageWidth - 16, y); y += 8;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(43, 12, 25);
+    doc.text('Total', pageWidth - 82, y + 1);
+    doc.setFont('times', 'bold'); doc.setFontSize(15); doc.setTextColor(43, 12, 25);
+    doc.text(pdfMoney(order.total), pageWidth - 20, y + 1, { align: 'right' });
+    y += 13;
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(120, 104, 104);
+    doc.text('This is an electronically generated order receipt from Gul Muhammad Shoemakers. Please retain it for your purchase and delivery records.', 16, Math.min(y, 275), { maxWidth: pageWidth - 32 });
+    addPdfFooter(doc);
+    doc.save(`Gul-Muhammad-Receipt-${String(order.id || 'order').replace(/[^a-z0-9-]/gi, '-')}.pdf`);
   }
-  return <button type="button" className="btn btn-light receipt-download" onClick={downloadReceipt}><Download size={15}/> Download receipt</button>;
+  return <button type="button" className="btn btn-light receipt-download" onClick={downloadReceipt}><Download size={15}/> Download PDF receipt</button>;
 }

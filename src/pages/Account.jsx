@@ -135,5 +135,5 @@ export default function Account() {
       <button className="btn btn-dark">{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Update password'} ↗</button>
     </form>
     {mode === 'signin' ? <button className="auth-forgot-link" type="button" onClick={() => { setMode('forgot'); setNotice({ type: '', text: '' }); }}>Forgot password?</button> : mode === 'forgot' ? <button className="auth-forgot-link" type="button" onClick={() => { setMode('signin'); setNotice({ type: '', text: '' }); }}>Back to sign in</button> : null}
-    <small>Demo accounts are stored locally in this browser.</small></div></div>;
+    <small>Your account details are available in this browser.</small></div></div>;
 }
