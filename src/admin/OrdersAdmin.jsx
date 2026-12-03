@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import ReceiptButton from '../components/ReceiptButton';
 
 const statuses = ['Pending', 'Confirmed', 'In Lasting', 'Shipped', 'Delivered', 'Cancelled'];
 const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
@@ -19,14 +20,14 @@ export default function OrdersAdmin() {
   return <div className="admin-content">
     <div className="admin-page-title"><div><h1>Customer Orders</h1><p>Open an order to review the complete customer and delivery information.</p></div></div>
     <section className="admin-panel table-panel">
-      <div className="table-scroll"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>DELIVERY</th><th>TOTAL</th><th>STATUS</th><th>DETAILS</th></tr></thead>
+      <div className="table-scroll"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>DELIVERY</th><th>TOTAL</th><th>STATUS</th><th>RECEIPT / DETAILS</th></tr></thead>
         <tbody>{db.orders.map(order => <tr key={order.id}>
           <td><b>{order.id}</b><small className="cell-sub">{order.date ? new Date(order.date).toLocaleDateString() : '—'}</small></td>
           <td><b>{order.name || '—'}</b><small className="cell-sub">{order.email || '—'}</small></td>
           <td>{[order.city, order.postalCode].filter(Boolean).join(' · ') || '—'}</td>
           <td>{money(order.total)}</td>
           <td><select aria-label={`Status for ${order.id}`} value={order.status || 'Pending'} onChange={event => updateStatus(order.id, event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></td>
-          <td><button className="order-detail-button" type="button" onClick={() => setSelectedOrderId(order.id)}>View details ↗</button></td>
+          <td><div className="admin-order-actions"><ReceiptButton order={order}/><button className="order-detail-button" type="button" onClick={() => setSelectedOrderId(order.id)}>View details ↗</button></div></td>
         </tr>)}</tbody></table></div>
       {!db.orders.length && <p className="admin-empty">No orders have been placed yet.</p>}
     </section>
@@ -60,7 +61,7 @@ export default function OrdersAdmin() {
           <div className="grand-total"><span>Order total</span><b>{money(selectedOrder.total)}</b></div>
           <div className="order-status-editor"><label htmlFor="detail-order-status">Order status</label><select id="detail-order-status" value={selectedOrder.status || 'Pending'} onChange={event => updateStatus(selectedOrder.id, event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></div>
         </section>
-        <footer><button className="btn btn-dark" type="button" onClick={() => setSelectedOrderId(null)}>Close details</button></footer>
+        <footer><ReceiptButton order={selectedOrder}/><button className="btn btn-dark" type="button" onClick={() => setSelectedOrderId(null)}>Close details</button></footer>
       </section>
     </div>}
   </div>;

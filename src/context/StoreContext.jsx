@@ -18,9 +18,16 @@ export function StoreProvider({ children }) {
     const seedIds = new Set(seedProducts.map(p => p.id));
     // Replace the previous bundled demo catalog with the new 30-style edit while preserving custom admin-added SKUs.
     const existingProducts = catalogMigrated ? currencyProducts : currencyProducts.filter(p => !seedIds.has(p.id) && !/^GM-0\d{2}$/.test(String(p.id)));
-    const existingIds = new Set(existingProducts.map(p => p.id));
-    const products = [...existingProducts, ...seedProducts.filter(p => !existingIds.has(p.id))];
+    const priceMigrated = localStorage.getItem('gm-price-v17') === 'done';
+    const seedById = new Map(seedProducts.map(product => [product.id, product]));
+    const refreshedProducts = priceMigrated ? existingProducts : existingProducts.map(product => {
+      const seed = seedById.get(product.id);
+      return seed ? { ...product, price: seed.price, oldPrice: seed.oldPrice } : product;
+    });
+    const existingIds = new Set(refreshedProducts.map(p => p.id));
+    const products = [...refreshedProducts, ...seedProducts.filter(p => !existingIds.has(p.id))];
     if (!catalogMigrated) localStorage.setItem('gm-catalog-v12', 'done');
+    if (!priceMigrated) localStorage.setItem('gm-price-v17', 'done');
     const next = { ...saved, products, coupons: saved.coupons || [], orders: migrated ? (saved.orders || []) : (saved.orders || []).map(o => ({ ...o, subtotal: convert(o.subtotal), discount: convert(o.discount), total: convert(o.total), items: (o.items || []).map(i => ({ ...i, price: convert(i.price) })) })), users: saved.users || [], siteContent: saved.siteContent || {}, heroSlides: saved.heroSlides || [] };
     if (!migrated) localStorage.setItem('gm-currency-pkr-v10', 'done');
     return next;

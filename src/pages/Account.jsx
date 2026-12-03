@@ -34,9 +34,11 @@ export default function Account() {
   const [notice, setNotice] = useState({ type: '', text: '' });
   const [profileDraft, setProfileDraft] = useState({ name: session?.name || '', phone: '' });
   const [profileSaved, setProfileSaved] = useState(false);
+  const [reviewOrderId, setReviewOrderId] = useState(null);
   const navigate = useNavigate();
   const orders = session ? (db.orders || []).filter(order => String(order.email || '').trim().toLowerCase() === String(session.email || '').trim().toLowerCase()) : [];
   const lifetimeSpend = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+  const reviewOrder = orders.find(order => order.id === reviewOrderId);
 
   function saveReview(order, item, reviewData) {
     const reviewId = `${order.id}-${item.id}-${String(item.size || '').replace(/\s/g, '')}`;
@@ -107,13 +109,20 @@ export default function Account() {
       {orders.length ? orders.map(order => <article className="account-order-wrap" key={order.id}>
         <div className="account-order"><div><small>ORDER REFERENCE</small><b>{order.id}</b></div><div><small>DATE</small><b>{new Date(order.date).toLocaleDateString()}</b></div><div><small>STATUS</small><b className="order-status">{order.status}</b></div><div><small>ORDER TOTAL</small><b>PKR {Number(order.total).toLocaleString('en-PK')}</b></div></div>
         <div className="account-order-receipt"><ReceiptButton order={order}/></div>
-        {String(order.status || '').toLowerCase() === 'delivered' && <div className="order-review-area"><p className="review-invite">Your order has arrived. Tell others how your pair feels.</p>{(order.items || []).map(item => {
-          const reviewId = `${order.id}-${item.id}-${String(item.size || '').replace(/\s/g, '')}`;
-          const existing = (db.reviews || []).find(review => review.id === reviewId);
-          return <ReviewForm key={reviewId} order={order} item={item} existing={existing} onSave={data => saveReview(order, item, data)}/>;
-        })}</div>}
+        {String(order.status || '').toLowerCase() === 'delivered' && <div className="order-review-launch"><span>Order received? Share your experience with the pair.</span><button className="btn btn-light" type="button" onClick={() => setReviewOrderId(order.id)}>Write / view review ↗</button></div>}
       </article>) : <div className="empty-state">You haven't placed an order yet. Your next favourite pair is waiting.</div>}
     </section>
+    {reviewOrder && <div className="review-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setReviewOrderId(null); }}>
+      <section className="review-order-modal" role="dialog" aria-modal="true" aria-labelledby="review-order-title">
+        <header><div><span className="eyebrow">YOUR FEEDBACK</span><h2 id="review-order-title">Review order {reviewOrder.id}</h2><p>Your review helps other customers choose with confidence.</p></div><button type="button" aria-label="Close reviews" onClick={() => setReviewOrderId(null)}>×</button></header>
+        {(reviewOrder.items || []).map(item => {
+          const reviewId = `${reviewOrder.id}-${item.id}-${String(item.size || '').replace(/\s/g, '')}`;
+          const existing = (db.reviews || []).find(review => review.id === reviewId);
+          return <ReviewForm key={reviewId} order={reviewOrder} item={item} existing={existing} onSave={data => saveReview(reviewOrder, item, data)}/>;
+        })}
+        <footer><button className="btn btn-dark" type="button" onClick={() => setReviewOrderId(null)}>Done</button></footer>
+      </section>
+    </div>}
   </div>;
 
   return <div className="auth-wrap"><div className="auth-image"><img src={images.account} alt="Leather craftsmanship"/><div><h2>A more considered way to shop.</h2><p>Keep your orders and personal details together, and return to the pairs you love.</p></div></div><div className="auth-form"><h1>{mode === 'signin' ? 'Welcome back' : mode === 'signup' ? 'Create your account' : 'Reset your password'}</h1><p>{mode === 'forgot' ? 'Enter the email linked to your account and choose a new password.' : 'Sign in or create an account to view your order history.'}</p>
