@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Download, FileSpreadsheet } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { addPdfFooter, drawBrandHeader, pdfMoney } from '../utils/pdfBrand';
+import { revenueOrders } from '../utils/revenue';
 
 const dateKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const startOfWeek = date => { const copy = new Date(date); copy.setHours(0, 0, 0, 0); copy.setDate(copy.getDate() - ((copy.getDay() + 6) % 7)); return copy; };
@@ -22,7 +23,7 @@ export default function SalesReport({ orders = [], users = [] }) {
     const date = new Date(order.date);
     return !Number.isNaN(date.getTime()) && date >= range.start && date <= range.end;
   }), [orders, range]);
-  const completedOrders = reportOrders.filter(order => String(order.status || '').toLowerCase() !== 'cancelled');
+  const completedOrders = revenueOrders(reportOrders);
   const revenue = completedOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
   const discounts = completedOrders.reduce((sum, order) => sum + Number(order.discount || 0), 0);
   const units = completedOrders.reduce((sum, order) => sum + (order.items || []).reduce((count, item) => count + Number(item.qty || 1), 0), 0);
@@ -63,7 +64,7 @@ export default function SalesReport({ orders = [], users = [] }) {
     if (!productMix.length) line('No product sales in this period', '—');
     productMix.forEach(item => line(`${item.name} · ${item.quantity} units`, money(item.sales)));
     y += 5; heading('REPORT NOTES');
-    ['Net sales include all non-cancelled orders recorded in the selected period.', 'Payment methods reflect customer selections; no payment gateway is connected.', 'Figures are calculated from orders stored in this browser and are not accounting statements.'].forEach(note => { doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 86, 86); const lines = doc.splitTextToSize(`• ${note}`, width - 32); if (y + lines.length * 4 > 275) { addPdfFooter(doc); doc.addPage(); drawBrandHeader(doc, `${period} business report`, rangeLabel); y = 60; } doc.text(lines, 16, y); y += lines.length * 4 + 2; });
+    ['Net sales include delivered Cash on Delivery orders and Advance Payment orders marked Paid.', 'Pending, cancelled and unpaid advance orders are excluded from net sales.', 'Payment methods reflect customer selections; no payment gateway is connected.', 'Figures are calculated from orders stored in this browser and are not accounting statements.'].forEach(note => { doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 86, 86); const lines = doc.splitTextToSize(`• ${note}`, width - 32); if (y + lines.length * 4 > 275) { addPdfFooter(doc); doc.addPage(); drawBrandHeader(doc, `${period} business report`, rangeLabel); y = 60; } doc.text(lines, 16, y); y += lines.length * 4 + 2; });
     addPdfFooter(doc, 'Confidential store report · Gul Muhammad Shoemakers');
     doc.save(`Gul-Muhammad-${period}-Report-${selectedDate}.pdf`);
   }
@@ -79,8 +80,8 @@ export default function SalesReport({ orders = [], users = [] }) {
 
   return <section className="admin-panel sales-report-panel">
     <div className="panel-heading sales-report-heading"><div><span className="eyebrow">MANAGEMENT REPORTS</span><h2>Sales & business report</h2><p>Review a day, week or month of store activity.</p></div><div className="report-actions"><button className="btn btn-dark" type="button" onClick={downloadReport}><Download size={15}/> Download PDF report</button><button className="btn btn-light" type="button" onClick={downloadCsv}><FileSpreadsheet size={15}/> Export CSV</button></div></div>
-    <div className="report-filters"><label>Report period<select value={period} onChange={event => setPeriod(event.target.value)}><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label><label>Choose date<input type="date" value={selectedDate} onChange={event => setSelectedDate(event.target.value)}/></label><span>{rangeLabel}</span></div>
-    <div className="report-metrics"><article><small>NET SALES</small><b>{money(revenue)}</b><span>Cancelled orders excluded</span></article><article><small>ORDERS</small><b>{completedOrders.length}</b><span>{reportOrders.length - completedOrders.length} cancelled</span></article><article><small>AVERAGE ORDER VALUE</small><b>{money(average)}</b><span>Net sales ÷ orders</span></article><article><small>UNITS SOLD</small><b>{units}</b><span>{money(discounts)} discounts granted</span></article></div>
+    <div className="report-filters"><label>Report period<select value={period} onChange={event => setPeriod(event.target.value)}><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label><label>Choose date<input type="date" value={selectedDate} max={dateKey(new Date())} onChange={event => { if (event.target.value) setSelectedDate(event.target.value); }}/></label><span>{rangeLabel}</span></div>
+    <div className="report-metrics"><article><small>NET SALES</small><b>{money(revenue)}</b><span>Delivered COD + paid advance orders</span></article><article><small>ORDERS</small><b>{completedOrders.length}</b><span>{reportOrders.length - completedOrders.length} excluded from revenue</span></article><article><small>AVERAGE ORDER VALUE</small><b>{money(average)}</b><span>Net sales ÷ orders</span></article><article><small>UNITS SOLD</small><b>{units}</b><span>{money(discounts)} discounts granted</span></article></div>
     <div className="report-detail-grid"><div><h3>Order status</h3>{statusMix.length ? statusMix.map(item => <p key={item.status}><span>{item.status}</span><b>{item.count}</b></p>) : <small>No orders in this period.</small>}</div><div><h3>Payment methods</h3>{paymentMix.map(item => <p key={item.method}><span>{item.method}</span><b>{item.count}</b></p>)}</div><div><h3>Top products</h3>{productMix.length ? productMix.map(item => <p key={item.name}><span>{item.name} · {item.quantity} units</span><b>{money(item.sales)}</b></p>) : <small>No product sales in this period.</small>}</div></div>
   </section>;
 }

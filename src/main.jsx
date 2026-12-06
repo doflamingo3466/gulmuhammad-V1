@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StoreProvider, useStore } from './context/StoreContext';
@@ -18,29 +18,39 @@ import Reviews from './pages/Reviews';
 import ShoeCare from './pages/ShoeCare';
 import SizeGuide from './pages/SizeGuide';
 import Craftsmanship from './pages/Craftsmanship';
-import AdminLogin from './admin/AdminLogin';
-import AdminLayout from './admin/AdminLayout';
-import Dashboard from './admin/Dashboard';
-import ProductsAdmin from './admin/ProductsAdmin';
-import OrdersAdmin from './admin/OrdersAdmin';
-import CustomersAdmin from './admin/CustomersAdmin';
-import CouponsAdmin from './admin/CouponsAdmin';
-import MessagesAdmin from './admin/MessagesAdmin';
-import ReviewsAdmin from './admin/ReviewsAdmin';
-import SiteContentAdmin from './admin/SiteContentAdmin';
+const AdminLogin = lazy(() => import('./admin/AdminLogin.jsx'));
+const AdminLayout = lazy(() => import('./admin/AdminLayout.jsx'));
+const Dashboard = lazy(() => import('./admin/Dashboard.jsx'));
+const ProductsAdmin = lazy(() => import('./admin/ProductsAdmin.jsx'));
+const OrdersAdmin = lazy(() => import('./admin/OrdersAdmin.jsx'));
+const CustomersAdmin = lazy(() => import('./admin/CustomersAdmin.jsx'));
+const CouponsAdmin = lazy(() => import('./admin/CouponsAdmin.jsx'));
+const MessagesAdmin = lazy(() => import('./admin/MessagesAdmin.jsx'));
+const ReviewsAdmin = lazy(() => import('./admin/ReviewsAdmin.jsx'));
+const SiteContentAdmin = lazy(() => import('./admin/SiteContentAdmin.jsx'));
 import './styles/main.css';
+import { useEffect, useState } from 'react';
+
+function NotFound() { return <main className="not-found-page"><span className="eyebrow">GUL MUHAMMAD SHOEMAKERS</span><p className="not-found-code">404</p><h1>This page has wandered off.</h1><p>The page you are looking for may have moved or no longer exists.</p><a className="btn btn-dark" href="/">Return to the storefront ↗</a></main>; }
 
 // Apply the saved storefront theme before the first paint, including direct admin routes.
 if (typeof window !== 'undefined') {
-  const savedTheme = localStorage.getItem('gm-theme-mode-v18') || 'system';
+  let savedTheme = 'system';
+  try { savedTheme = window.localStorage.getItem('gm-theme-mode-v18') || 'system'; } catch { /* Storage may be disabled. */ }
   document.documentElement.dataset.theme = savedTheme === 'system' ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : savedTheme;
 }
 function AdminGuard({ children }) {
     const { adminSession } = useStore();
+    React.useEffect(() => { let tag = document.querySelector('meta[name="robots"]'); if (!tag) { tag = document.createElement('meta'); tag.name = 'robots'; document.head.appendChild(tag); } tag.content = 'noindex, nofollow'; return () => { if (tag) tag.remove(); }; }, []);
     return adminSession?.role === 'admin' ? children : <Navigate to="/admin/login" replace/>;
 }
+function ToastHost() {
+  const [toast, setToast] = useState(null);
+  useEffect(() => { const show = event => { setToast(event.detail); window.clearTimeout(show.timer); show.timer = window.setTimeout(() => setToast(null), 3600); }; window.addEventListener('gm:toast', show); return () => window.removeEventListener('gm:toast', show); }, []);
+  return toast ? <div className={`gm-toast gm-toast-${toast.type}`} role="status" aria-live="polite">{toast.message}<button type="button" aria-label="Dismiss notification" onClick={() => setToast(null)}>×</button></div> : null;
+}
 function StoreRoutes() {
-    return <Routes>
+    return <><ToastHost/><Suspense fallback={<div className="wrap" role="status" aria-live="polite">Loading…</div>}><Routes>
     <Route path="/" element={<SiteLayout><Home /></SiteLayout>}/>
     <Route path="/collections/:department" element={<SiteLayout><Collection /></SiteLayout>}/>
     <Route path="/product/:id" element={<SiteLayout><Product /></SiteLayout>}/>
@@ -72,8 +82,8 @@ function StoreRoutes() {
       <Route path="website" element={<SiteContentAdmin />}/>
     </Route>
 
-    <Route path="*" element={<Navigate to="/" replace/>}/>
-  </Routes>;
+    <Route path="*" element={<NotFound />}/>
+  </Routes></Suspense></>;
 }
 createRoot(document.getElementById('root')).render(<React.StrictMode>
     <StoreProvider>

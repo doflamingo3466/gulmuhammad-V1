@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { notify } from '../utils/notify';
 const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
 export default function Checkout() {
-  const { cart, subtotal, discountAmount, total, appliedCoupon, session, db, setDb, setCart, login, removeCoupon } = useStore();
+  const { cart, subtotal, discountAmount, total, appliedCoupon, session, db, setDb, setCart, removeCoupon } = useStore();
   const [form, setForm] = useState({ name: session?.name || '', email: session?.email || '', phone: '', address: '', city: '', postalCode: '', paymentMethod: 'Cash on Delivery' });
   const navigate = useNavigate();
   function change(event) { setForm(current => ({ ...current, [event.target.name]: event.target.value })); }
   function submit(event) {
     event.preventDefault(); if (!cart.length) return;
     const quantitiesByProduct = cart.reduce((totals, item) => ({ ...totals, [item.id]: (totals[item.id] || 0) + Number(item.qty || 1) }), {});
-    const unavailable = cart.find(item => quantitiesByProduct[item.id] > Number(db.products.find(product => product.id === item.id)?.stock ?? 10));
-    if (unavailable) { alert(`${unavailable.name} does not have enough stock for this quantity.`); return; }
-    const order = { id: `GM-${Date.now().toString().slice(-6)}`, ...form, items: cart, subtotal, discount: discountAmount, coupon: appliedCoupon?.code || null, total, status: 'Pending', date: new Date().toISOString() };
-    setDb({ ...db, orders: [order, ...(db.orders || [])], products: db.products.map(product => { const sold = cart.filter(item => item.id === product.id).reduce((sum, item) => sum + Number(item.qty || 1), 0); return sold ? { ...product, stock: Math.max(0, Number(product.stock ?? 10) - sold) } : product; }) });
-    if (!session) login({ name: form.name, email: form.email });
+    const unavailable = cart.find(item => { const live = db.products.find(product => product.id === item.id); return !live || quantitiesByProduct[item.id] > Number(live.stock ?? 0); });
+    if (unavailable) { notify(`${unavailable.name} is no longer available or does not have enough stock. Please return to your bag.`, 'error'); return; }
+    const randomUUID = typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 8)}`;
+    const orderId = `GM-${randomUUID.replace(/-/g, '').slice(-12).toUpperCase()}`;
+    const order = { id: orderId, ...form, items: cart, subtotal, discount: discountAmount, coupon: appliedCoupon?.code || null, total, status: 'Pending', paymentStatus: form.paymentMethod === 'Cash on Delivery' ? 'Due on delivery' : 'Awaiting payment', stockDeducted: true, stockRestored: false, date: new Date().toISOString() };
+    setDb(current => ({ ...current, orders: [order, ...(current.orders || [])], products: current.products.map(product => { const sold = cart.filter(item => item.id === product.id).reduce((sum, item) => sum + Number(item.qty || 1), 0); return sold ? { ...product, stock: Math.max(0, Number(product.stock ?? 10) - sold) } : product; }) }));
     setCart([]); removeCoupon(); navigate(`/order-confirmation/${order.id}`);
   }
   return <div className="wrap checkout-page"><div className="page-heading"><p className="eyebrow">A CONSIDERED LAST STEP</p><h1>Checkout</h1><p>Share your delivery details and choose your payment method.</p></div>

@@ -167,3 +167,24 @@ The appearance preference is saved in the current browser using `gm-theme`. It d
 - Expanded dark-theme contrast fixes for storefront forms, collection panels, product details, account pages and admin screens.
 
 Reviews and orders are still stored in browser LocalStorage in this demo build. A real public multi-customer store needs a shared backend/database and server-side authentication; LocalStorage data is not shared between visitors or devices.
+
+
+## V25 QA hardening
+- Added guarded browser-storage helpers to prevent storage exceptions from crashing initialization and persistence.
+- Added deleted-seed product tombstones, SKU collision checks, missing-product cart protection, and unique order identifiers.
+- Lazy-loaded admin screens and added admin JSON backup export/restore.
+- Guest checkout no longer creates a customer session automatically.
+
+
+## V25.1 hotfix
+- Fixed StoreProvider persistence effects so they never return storage helper booleans as React effect cleanup values.
+- Made order ID generation compatible with browsers where `crypto.randomUUID` is missing or not callable.
+
+
+## V25.2 update
+- Added a dedicated 404 page for unknown routes.
+- Revenue reports count delivered Cash on Delivery orders and Advance Payment orders marked Paid; cancelled, pending and unpaid advance orders are excluded.
+- Cancelling an order restores its reserved stock once; reopening it checks and reserves stock again.
+- Added payment-status editing to order details.
+- Kept PDF receipts and reports in English with Latin-safe punctuation and improved receipt payment/delivery details.
+- Added accessible toast notifications, visible focus styles, reduced-motion support, and mobile/tablet layout refinements.

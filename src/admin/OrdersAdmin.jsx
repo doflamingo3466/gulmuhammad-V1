@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import { notify } from '../utils/notify';
 
 const statuses = ['Pending', 'Confirmed', 'In Lasting', 'Shipped', 'Delivered', 'Cancelled'];
 const money = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
@@ -10,10 +11,38 @@ export default function OrdersAdmin() {
   const selectedOrder = useMemo(() => db.orders.find(order => order.id === selectedOrderId), [db.orders, selectedOrderId]);
 
   function updateStatus(orderId, status) {
-    setDb(current => ({
-      ...current,
-      orders: current.orders.map(order => order.id === orderId ? { ...order, status } : order),
-    }));
+    setDb(current => {
+      const target = current.orders.find(order => order.id === orderId);
+      if (!target) return current;
+      const wasCancelled = String(target.status || '').toLowerCase() === 'cancelled';
+      const willCancel = String(status).toLowerCase() === 'cancelled';
+      let products = current.products;
+      let stockRestored = Boolean(target.stockRestored);
+      let stockDeducted = target.stockDeducted !== false;
+      if (willCancel && !wasCancelled && stockDeducted && !stockRestored) {
+        products = products.map(product => {
+          const qty = (target.items || []).filter(item => item.id === product.id).reduce((sum, item) => sum + Number(item.qty || 1), 0);
+          return qty ? { ...product, stock: Math.max(0, Number(product.stock || 0) + qty) } : product;
+        });
+        stockRestored = true;
+      }
+      if (wasCancelled && !willCancel && stockRestored) {
+        const shortages = (target.items || []).filter(item => {
+          const product = products.find(entry => entry.id === item.id);
+          return !product || Number(product.stock || 0) < Number(item.qty || 1);
+        });
+        if (shortages.length) { notify('Cannot reopen this order: there is not enough stock available.', 'error'); return current; }
+        products = products.map(product => {
+          const qty = (target.items || []).filter(item => item.id === product.id).reduce((sum, item) => sum + Number(item.qty || 1), 0);
+          return qty ? { ...product, stock: Math.max(0, Number(product.stock || 0) - qty) } : product;
+        });
+        stockRestored = false; stockDeducted = true;
+      }
+      return { ...current, products, orders: current.orders.map(order => order.id === orderId ? { ...order, status, stockRestored, stockDeducted } : order) };
+    });
+  }
+  function updatePayment(orderId, paymentStatus) {
+    setDb(current => ({ ...current, orders: current.orders.map(order => order.id === orderId ? { ...order, paymentStatus } : order) }));
   }
 
   return <div className="admin-content">
@@ -43,7 +72,7 @@ export default function OrdersAdmin() {
           <section><h3>Delivery address</h3><dl>
             <dt>Street address</dt><dd>{selectedOrder.address || 'Not provided'}</dd>
             <dt>City</dt><dd>{selectedOrder.city || 'Not provided'}</dd>
-            <dt>Postal code</dt><dd>{selectedOrder.postalCode || 'Not provided'}</dd><dt>Payment method</dt><dd>{selectedOrder.paymentMethod || 'Not specified'}</dd>
+            <dt>Postal code</dt><dd>{selectedOrder.postalCode || 'Not provided'}</dd><dt>Payment method</dt><dd>{selectedOrder.paymentMethod || 'Not specified'}</dd><dt>Payment status</dt><dd>{selectedOrder.paymentStatus || (selectedOrder.paymentMethod === 'Cash on Delivery' ? 'Due on delivery' : 'Awaiting payment')}</dd>
           </dl></section>
         </div>
         <section className="order-detail-items"><h3>Items ordered</h3>
@@ -58,7 +87,7 @@ export default function OrdersAdmin() {
           <div><span>Coupon</span><b>{selectedOrder.coupon || '—'}</b></div>
           <div><span>Discount</span><b>−{money(selectedOrder.discount)}</b></div>
           <div className="grand-total"><span>Order total</span><b>{money(selectedOrder.total)}</b></div>
-          <div className="order-status-editor"><label htmlFor="detail-order-status">Order status</label><select id="detail-order-status" value={selectedOrder.status || 'Pending'} onChange={event => updateStatus(selectedOrder.id, event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></div>
+          <div className="order-status-editor"><label htmlFor="detail-order-status">Order status</label><select id="detail-order-status" value={selectedOrder.status || 'Pending'} onChange={event => updateStatus(selectedOrder.id, event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select><label htmlFor="detail-payment-status">Payment status</label><select id="detail-payment-status" value={selectedOrder.paymentStatus || (selectedOrder.paymentMethod === 'Cash on Delivery' ? 'Due on delivery' : 'Awaiting payment')} onChange={event => updatePayment(selectedOrder.id, event.target.value)}><option>Awaiting payment</option><option>Paid</option><option>Due on delivery</option><option>Refunded</option></select></div>
         </section>
         <footer><button className="btn btn-dark" type="button" onClick={() => setSelectedOrderId(null)}>Close details</button></footer>
       </section>

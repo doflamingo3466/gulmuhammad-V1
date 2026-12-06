@@ -14,7 +14,7 @@ export function drawBrandHeader(doc, subtitle, reference) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(220, 197, 195);
-  doc.text('SHOEMAKERS  ·  EST. 1968', 50, 29);
+  doc.text('SHOEMAKERS  |  EST. 1968', 50, 29);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(230, 190, 130);
@@ -26,7 +26,7 @@ export function drawBrandHeader(doc, subtitle, reference) {
   doc.setTextColor(43, 12, 25);
 }
 
-export function addPdfFooter(doc, note = 'Gul Muhammad Shoemakers · Crafted with care. Made to be worn.') {
+export function addPdfFooter(doc, note = 'Gul Muhammad Shoemakers - Crafted with care. Made to be worn.') {
   const width = doc.internal.pageSize.getWidth();
   const height = doc.internal.pageSize.getHeight();
   doc.setDrawColor(225, 215, 208);

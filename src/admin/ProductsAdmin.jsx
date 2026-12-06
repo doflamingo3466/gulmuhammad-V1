@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import { safeStorageGet, safeStorageSet, DELETED_SEED_KEY } from '../services/storage';
+import { products as seedProducts } from '../data/products';
 import { Plus, Trash2, Edit3 } from '../components/Icons';
 import { departments, getSubcategories, inferSubcategory } from '../data/categories';
 const blank = { id: '', name: '', department: 'Men', subCategory: 'Formal', category: 'Oxfords', price: '', stock: 10, onSale: false, salePrice: '', saleLabel: 'SHOEMAKERS SALE', color: '', material: 'Full-grain leather', season: 'Winter', secondaryImage: '', construction: 'Goodyear welt', sizes: 'UK 6, UK 7, UK 8, UK 9, UK 10', image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=900&q=85', description: 'Hand-finished leather footwear from the Gul Muhammad shoemakers.' };
@@ -7,22 +9,28 @@ export default function ProductsAdmin() {
     const { db, setDb } = useStore();
     const [form, setForm] = useState(blank);
     const [editing, setEditing] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [formError, setFormError] = useState('');
     function updateField(key, value) { setForm(current => ({ ...current, [key]: value, ...(key === 'department' ? { subCategory: getSubcategories(value)[0] } : {}) })); }
     function save(e) {
         e.preventDefault();
-        const p = { ...form, price: Math.min(34000, Math.max(3499, Number(form.price))), stock: Math.max(0, Math.floor(Number(form.stock || 0))), salePrice: form.salePrice === '' ? 0 : Math.min(34000, Math.max(3499, Number(form.salePrice))), onSale: Boolean(form.onSale), sizes: typeof form.sizes === 'string' ? form.sizes.split(',').map(x => x.trim()).filter(Boolean) : form.sizes };
-        const exists = db.products.some(x => x.id === p.id);
-        setDb({ ...db, products: exists ? db.products.map(x => x.id === p.id ? p : x) : [p, ...db.products] });
-        setForm(blank);
-        setEditing(false);
+        const normalizedId = String(form.id || '').trim().toUpperCase();
+        const collision = db.products.some(x => String(x.id).toUpperCase() === normalizedId && x.id !== editingId);
+        if (!normalizedId || collision) { setFormError('That SKU already exists. Enter a unique SKU code.'); return; }
+        const p = { ...form, id: normalizedId, price: Math.min(34000, Math.max(3499, Number(form.price))), stock: Math.max(0, Math.floor(Number(form.stock || 0))), salePrice: form.salePrice === '' ? 0 : Math.min(34000, Math.max(3499, Number(form.salePrice))), onSale: Boolean(form.onSale), sizes: typeof form.sizes === 'string' ? form.sizes.split(',').map(x => x.trim()).filter(Boolean) : form.sizes };
+        setDb(current => ({ ...current, products: editingId ? current.products.map(x => x.id === editingId ? p : x) : [p, ...current.products] }));
+        setForm(blank); setEditing(false); setEditingId(null); setFormError(''); setEditingId(null); setFormError('');
     }
-    function edit(p) { setForm({ ...p, stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10, salePrice: p.salePrice || '', saleLabel: p.saleLabel || 'SHOEMAKERS SALE', subCategory: inferSubcategory(p), sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes, season: p.season || 'Winter', secondaryImage: p.secondaryImage || '' }); setEditing(true); window.scrollTo(0, 0); }
-    function remove(id) { if (confirm('Remove this product?'))
-        setDb({ ...db, products: db.products.filter(x => x.id !== id) }); }
+    function edit(p) { setEditingId(p.id); setForm({ ...p, stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10, salePrice: p.salePrice || '', saleLabel: p.saleLabel || 'SHOEMAKERS SALE', subCategory: inferSubcategory(p), sizes: Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes, season: p.season || 'Winter', secondaryImage: p.secondaryImage || '' }); setEditing(true); window.scrollTo(0, 0); }
+    function remove(id) { if (confirm('Remove this product?')) {
+        const isSeed = seedProducts.some(product => product.id === id);
+        if (isSeed) { let deleted = []; try { deleted = JSON.parse(safeStorageGet(DELETED_SEED_KEY) || '[]'); } catch {} if (!deleted.includes(id)) deleted.push(id); safeStorageSet(DELETED_SEED_KEY, JSON.stringify(deleted)); }
+        setDb(current => ({ ...current, products: current.products.filter(x => x.id !== id) }));
+      } }
     return <div className="admin-content">
     <div className="admin-page-title"><div><span className="eyebrow">INVENTORY MANAGEMENT</span><h1>Catalog & Stock</h1><p>Create, classify, update and remove footwear styles.</p></div><span className="admin-count">{db.products.length} PRODUCTS</span></div>
     <form className="admin-form" onSubmit={save}>
-      <h2>{editing ? 'Edit Product' : 'Add New Product'}</h2>
+      <h2>{editing ? 'Edit Product' : 'Add New Product'}</h2>{formError && <p className="form-error" role="alert">{formError}</p>}
       <p className="form-hint">Choose the department first, then assign its shopping category. Customers will find this product in the matching mega-menu and collection filter.</p>
       <div className="admin-form-grid">
         <label>SKU Code<input required value={form.id} onChange={e => updateField('id', e.target.value)} placeholder="GM-101"/></label>
@@ -45,7 +53,7 @@ export default function ProductsAdmin() {
         <label className="span-2">Craft Description<textarea value={form.description} onChange={e => updateField('description', e.target.value)}/></label>
       </div>
       <div className="admin-category-preview"><span className="eyebrow">CUSTOMER-FACING PLACEMENT</span><b>{form.department} <span>›</span> {form.subCategory} <span>›</span> {form.category || 'Footwear style'}</b></div>
-      <div className="admin-form-actions"><button className="btn btn-dark">{editing ? 'Save Changes' : 'Publish Product'} ↗</button>{editing && <button type="button" className="btn btn-light" onClick={() => { setForm(blank); setEditing(false); }}>Cancel</button>}</div>
+      <div className="admin-form-actions"><button className="btn btn-dark">{editing ? 'Save Changes' : 'Publish Product'} ↗</button>{editing && <button type="button" className="btn btn-light" onClick={() => { setForm(blank); setEditing(false); setEditingId(null); setFormError(''); }}>Cancel</button>}</div>
     </form>
     <section className="admin-panel table-panel"><div className="panel-heading"><h2>Active Footwear Catalog</h2></div><div className="table-scroll"><table><thead><tr><th>SKU</th><th>PRODUCT</th><th>DEPARTMENT</th><th>SUBCATEGORY</th><th>STYLE</th><th>PRICE</th><th>STOCK QTY</th><th>SALE</th><th>ACTIONS</th></tr></thead><tbody>{db.products.map(p => <tr key={p.id}><td>{p.id}</td><td><div className="table-product"><img src={p.image} alt=""/><b>{p.name}</b></div></td><td>{p.department}</td><td>{inferSubcategory(p)}</td><td>{p.category}</td><td>PKR {Number(p.price).toLocaleString('en-PK')}</td><td><span className={Number(p.stock ?? 10) <= 0 ? 'stock-empty' : Number(p.stock ?? 10) <= 5 ? 'stock-low' : ''}>{Number(p.stock ?? 10)} pairs</span></td><td>{p.onSale && Number(p.salePrice) > 0 ? `PKR ${Number(p.salePrice).toLocaleString('en-PK')}` : '—'}</td><td><button type="button" className="table-action" onClick={() => edit(p)} aria-label="Edit product"><Edit3 size={15}/></button><button type="button" className="table-action danger" onClick={() => remove(p.id)} aria-label="Delete product"><Trash2 size={15}/></button></td></tr>)}</tbody></table></div></section>
   </div>;

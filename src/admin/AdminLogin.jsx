@@ -1,3 +1,4 @@
+import { notify } from '../utils/notify';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
@@ -6,4 +7,4 @@ export default function AdminLogin() { const [email, setEmail] = useState(''), [
     nav('/admin');
 }
 else
-    alert('Invalid administrator credentials.'); }}><label>Email<input type="email" autoComplete="off" value={email} onChange={e => setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></label><button className="btn btn-dark">Enter Admin ↗</button></form><small>Use your administrator account details to continue.</small></div></div>; }
+    notify('Invalid administrator credentials.', 'error'); }}><label>Email<input type="email" autoComplete="off" value={email} onChange={e => setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></label><button className="btn btn-dark">Enter Admin ↗</button></form><small>Use your administrator account details to continue.</small></div></div>; }

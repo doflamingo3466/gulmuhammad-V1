@@ -27,7 +27,7 @@ export default function ReceiptButton({ order }) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(142, 112, 77);
     doc.text('ORDER REFERENCE', 21, y + 7); doc.text('ORDER DATE', 83, y + 7); doc.text('CURRENT STATUS', 145, y + 7);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(43, 12, 25);
-    doc.text(String(order.id || '—'), 21, y + 15);
+    doc.text(String(order.id || '-'), 21, y + 15);
     doc.setFont('helvetica', 'normal'); doc.text(pdfDate(order.date), 83, y + 15);
     doc.setFont('helvetica', 'bold'); doc.setTextColor(status.toLowerCase() === 'cancelled' ? 160 : 45, status.toLowerCase() === 'cancelled' ? 55 : 112, status.toLowerCase() === 'cancelled' ? 65 : 75);
     doc.text(String(status).toUpperCase(), 145, y + 15);
@@ -36,10 +36,10 @@ export default function ReceiptButton({ order }) {
     const section = (title, x, top, lines) => {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(142, 112, 77); doc.text(title.toUpperCase(), x, top);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(43, 12, 25);
-      lines.forEach((line, index) => doc.text(String(line || '—'), x, top + 7 + index * 5, { maxWidth: 78 }));
+      lines.forEach((line, index) => doc.text(String(line || '-'), x, top + 7 + index * 5, { maxWidth: 78 }));
     };
     section('Customer details', 16, y, [order.name || 'Customer', order.email || '', order.phone || '']);
-    section('Delivery details', 111, y, [order.address || 'Address not provided', [order.city, order.postalCode].filter(Boolean).join(' · '), 'Pakistan']);
+    section('Delivery details', 111, y, [order.address || 'Address not provided', [order.city, order.postalCode].filter(Boolean).join(' | '), 'Pakistan']);
     y += 29;
     section('Payment information', 16, y, [order.paymentMethod || 'Not specified', `Payment status: ${order.paymentStatus || (String(order.paymentMethod || '').toLowerCase().includes('cash') ? 'Payable on delivery' : 'Awaiting payment confirmation')}`, `Receipt generated: ${new Date().toLocaleString('en-PK')}`]);
     section('Delivery progress', 111, y, [status === 'Cancelled' ? 'This order has been cancelled.' : `Current stage: ${status}`, status === 'Delivered' ? 'Delivery completed.' : 'Status reflects the latest admin update.', 'For assistance, contact the store.']);
@@ -60,7 +60,7 @@ export default function ReceiptButton({ order }) {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(43, 12, 25);
       doc.text(String(item.name || 'Footwear'), 20, y + 6, { maxWidth: 92 });
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(120, 104, 104);
-      doc.text(`SKU: ${item.id || '—'}  ·  Size: ${item.size || '—'}`, 20, y + 11, { maxWidth: 95 });
+      doc.text(`SKU: ${item.id || '-'}  |  Size: ${item.size || '-'}`, 20, y + 11, { maxWidth: 95 });
       doc.setTextColor(43, 12, 25); doc.setFontSize(8);
       doc.text(String(qty), 130, y + 8, { align: 'center' });
       doc.text(pdfMoney(price), 153, y + 8, { align: 'right' });
@@ -78,7 +78,7 @@ export default function ReceiptButton({ order }) {
     ];
     totals.forEach(([label, amount]) => {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(100, 86, 86);
-      doc.text(label, pageWidth - 82, y); doc.setTextColor(43, 12, 25); doc.text(`${Number(amount) < 0 ? '−' : ''}${pdfMoney(Math.abs(Number(amount)))}`, pageWidth - 20, y, { align: 'right' }); y += 6;
+      doc.text(label, pageWidth - 82, y); doc.setTextColor(43, 12, 25); doc.text(`${Number(amount) < 0 ? '-' : ''}${pdfMoney(Math.abs(Number(amount)))}`, pageWidth - 20, y, { align: 'right' }); y += 6;
     });
     doc.setDrawColor(43, 12, 25); doc.setLineWidth(.6); doc.line(pageWidth - 85, y, pageWidth - 16, y); y += 8;
     doc.setDrawColor(190, 151, 101); doc.setLineWidth(0.8); doc.line(pageWidth - 85, y + 3, pageWidth - 16, y + 3);
@@ -88,7 +88,7 @@ export default function ReceiptButton({ order }) {
     doc.text(pdfMoney(order.total), pageWidth - 20, y + 10, { align: 'right' });
     y += 20;
     doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(120, 104, 104);
-    doc.text('This is an electronically generated order receipt from Gul Muhammad Shoemakers. Please retain it for your purchase and delivery records.', 16, Math.min(y, 275), { maxWidth: pageWidth - 32 });
+    doc.text('This is an electronically generated receipt from Gul Muhammad Shoemakers. Please retain it for your purchase and delivery records.', 16, Math.min(y, 275), { maxWidth: pageWidth - 32 });
     addPdfFooter(doc);
     doc.save(`Gul-Muhammad-Receipt-${String(order.id || 'order').replace(/[^a-z0-9-]/gi, '-')}.pdf`);
   }
