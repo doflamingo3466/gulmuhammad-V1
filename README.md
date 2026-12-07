@@ -1,4 +1,4 @@
-# Gul Muhammad Shoemakers — V12
+# Gul Muhammad Shoemakers — V25.3
 
 A responsive React + Vite footwear storefront with a LocalStorage-powered demo admin dashboard. The code is grouped by responsibility so you can copy and reuse components without moving the whole application.
 
@@ -41,11 +41,17 @@ npm run format
 - Email: `admin@gulmuhammad.pk`
 - Password: `34663466`
 
-These are demo credentials only. Do not use this LocalStorage authentication for a real store or real customer data.
+These are demo credentials only. Customer passwords are stored in browser LocalStorage for this academic prototype. This is not secure authentication and must not be used for real customer accounts or real customer data.
 
-## Pakistan checkout and PKR demo pricing
+## Customer accounts, password reset and Pakistan checkout
 
-The checkout is configured for Pakistan-only delivery details (street address, city and postal code) and offers Cash on Delivery or Advance Payment as demo-only choices. The V12 first-run migration converts the V9 USD demo catalog, cart and saved order amounts to PKR using a fixed illustrative rate of PKR 280 per USD. No payment is processed.
+- Men, Women and Kids each have their own collection route and department navigation menu.
+- Customer registration and sign-in use the saved LocalStorage user list. Duplicate emails and incorrect credentials show clear errors; successful registration and sign-in show confirmation messages.
+- The **Forgot password** page checks whether the email exists in LocalStorage, validates the new password and confirmation, then updates the saved password. An unknown email shows an error. This is a classroom/demo flow, not a real email-based recovery system.
+- Cart items, quantities and coupon selection persist in LocalStorage across refreshes. Stock is checked again before an order is placed.
+- Checkout is Pakistan-only: full name, email, Pakistani mobile number, street address, city and a five-digit postal code. The saved order country is always Pakistan; no international country selector is provided.
+- Cash on Delivery and Advance Payment are demo-only choices. No payment is processed.
+- The first-run migration converts the older USD demo catalog, cart and saved order amounts to PKR using a fixed illustrative rate of PKR 280 per USD.
 
 ## Customer and admin sessions are separate
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import images from '../data/images';
 import ReceiptButton from '../components/ReceiptButton';
+import { notify } from '../utils/notify';
 
 function ReviewForm({ order, item, existing, onSave }) {
   const [rating, setRating] = useState(existing?.rating || 5);
@@ -61,28 +62,16 @@ export default function Account() {
     setNotice({ type: '', text: '' });
     const email = form.email.trim().toLowerCase();
 
-    if (mode === 'forgot') {
-      const userIndex = (db.users || []).findIndex(user => String(user.email || '').trim().toLowerCase() === email);
-      if (userIndex < 0) {
-        setNotice({ type: 'error', text: 'We could not find an account with that email address.' });
-        return;
-      }
+
+    if (mode === 'signup') {
       if (form.password.length < 6) {
-        setNotice({ type: 'error', text: 'Your new password must contain at least 6 characters.' });
+        setNotice({ type: 'error', text: 'Your password must contain at least 6 characters.' });
         return;
       }
       if (form.password !== form.confirmPassword) {
-        setNotice({ type: 'error', text: 'Your passwords do not match. Please try again.' });
+        setNotice({ type: 'error', text: 'Your passwords do not match.' });
         return;
       }
-      const users = db.users.map((user, index) => index === userIndex ? { ...user, password: form.password } : user);
-      setDb({ ...db, users });
-      setNotice({ type: 'success', text: 'Your password has been updated. You can now sign in with your new password.' });
-      setForm({ name: '', email: form.email, password: '', confirmPassword: '' });
-      return;
-    }
-
-    if (mode === 'signup') {
       if ((db.users || []).some(user => String(user.email || '').trim().toLowerCase() === email)) {
         setNotice({ type: 'error', text: 'An account with this email already exists.' });
         return;
@@ -90,6 +79,7 @@ export default function Account() {
       const user = { name: form.name.trim(), email, password: form.password };
       setDb({ ...db, users: [...(db.users || []), user] });
       login({ name: user.name, email: user.email });
+      notify('Your account has been created successfully.', 'success');
     } else {
       const user = (db.users || []).find(item => String(item.email || '').trim().toLowerCase() === email && item.password === form.password);
       if (!user) {
@@ -97,6 +87,7 @@ export default function Account() {
         return;
       }
       login({ name: user.name, email: user.email });
+      notify('You are signed in successfully.', 'success');
     }
     navigate('/account');
   }
@@ -125,15 +116,15 @@ export default function Account() {
     </div>}
   </div>;
 
-  return <div className="auth-wrap"><div className="auth-image"><img src={images.account} alt="Leather craftsmanship"/><div><h2>A more considered way to shop.</h2><p>Keep your orders and personal details together, and return to the pairs you love.</p></div></div><div className="auth-form"><h1>{mode === 'signin' ? 'Welcome back' : mode === 'signup' ? 'Create your account' : 'Reset your password'}</h1><p>{mode === 'forgot' ? 'Enter the email linked to your account and choose a new password.' : 'Sign in or create an account to view your order history.'}</p>
-    {mode !== 'forgot' && <div className="auth-tabs"><button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setNotice({ type: '', text: '' }); }}>Sign In</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setNotice({ type: '', text: '' }); }}>Create Account</button></div>}
+  return <div className="auth-wrap"><div className="auth-image"><img src={images.account} alt="Leather craftsmanship"/><div><h2>A more considered way to shop.</h2><p>Keep your orders and personal details together, and return to the pairs you love.</p></div></div><div className="auth-form"><h1>{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h1><p>Sign in or create an account to view your order history.</p>
+    <div className="auth-tabs"><button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setNotice({ type: '', text: '' }); }}>Sign In</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setNotice({ type: '', text: '' }); }}>Create Account</button></div>
     {notice.text && <div className={`auth-notice ${notice.type}`} role="status">{notice.text}</div>}
-    <form onSubmit={submit}>{mode === 'signup' && <label>Full name<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} required/></label>}
+    <form onSubmit={submit}>{mode === 'signup' && <label>Full name<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} minLength={2} required/></label>}
       <label>Email address<input type="email" value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} required/></label>
-      {mode !== 'forgot' && <label>Password<input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} required/></label>}
-      {mode === 'forgot' && <><label>New password<input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} required/></label><label>Confirm new password<input type="password" minLength="6" value={form.confirmPassword} onChange={event => setForm({ ...form, confirmPassword: event.target.value })} required/></label></>}
-      <button className="btn btn-dark">{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Update password'} ↗</button>
+      <label>Password<input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} required/></label>
+      {mode === 'signup' && <label>Confirm password<input type="password" minLength="6" value={form.confirmPassword} onChange={event => setForm({ ...form, confirmPassword: event.target.value })} required/></label>}
+      <button className="btn btn-dark">{mode === 'signin' ? 'Sign in' : 'Create account'} ↗</button>
     </form>
-    {mode === 'signin' ? <button className="auth-forgot-link" type="button" onClick={() => { setMode('forgot'); setNotice({ type: '', text: '' }); }}>Forgot password?</button> : mode === 'forgot' ? <button className="auth-forgot-link" type="button" onClick={() => { setMode('signin'); setNotice({ type: '', text: '' }); }}>Back to sign in</button> : null}
+    {mode === 'signin' && <Link className="auth-forgot-link" to="/forgot-password">Forgot password?</Link>}
     <small>Your account details are available in this browser.</small></div></div>;
 }

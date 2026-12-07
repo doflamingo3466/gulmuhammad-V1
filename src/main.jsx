@@ -8,6 +8,7 @@ import Collection from './pages/Collection';
 import Product from './pages/Product';
 import Bag from './pages/Bag';
 import Account from './pages/Account';
+import ForgotPassword from './pages/ForgotPassword';
 import Checkout from './pages/Checkout';
 import Confirmation from './pages/Confirmation';
 import About from './pages/About';
@@ -56,6 +57,7 @@ function StoreRoutes() {
     <Route path="/product/:id" element={<SiteLayout><Product /></SiteLayout>}/>
     <Route path="/bag" element={<SiteLayout><Bag /></SiteLayout>}/>
     <Route path="/account" element={<SiteLayout><Account /></SiteLayout>}/>
+    <Route path="/forgot-password" element={<SiteLayout><ForgotPassword /></SiteLayout>}/>
     <Route path="/checkout" element={<SiteLayout><Checkout /></SiteLayout>}/>
     <Route path="/order-confirmation/:id" element={<SiteLayout><Confirmation /></SiteLayout>}/>
     <Route path="/about" element={<SiteLayout><About /></SiteLayout>}/>
