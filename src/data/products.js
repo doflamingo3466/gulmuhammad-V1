@@ -1,49 +1,381 @@
 import { inferSubcategory } from './categories';
 import images from './images';
 const img = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
-const baseProducts = ([
-    { id: 'GM-01', name: 'Lahore Wholecut Oxford', department: 'Men', category: 'Oxfords', price: 295, oldPrice: 345, color: 'Black Box Calf', material: 'Full-grain box calfskin', construction: '360° Goodyear Storm Welt', sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13'], image: img('photo-1614252235316-8c857d38b5f4'), tag: 'Bestseller', description: 'A considered wholecut Oxford, cut from a single piece of premium calfskin and finished by hand.' },
-    { id: 'GM-04', name: 'Multan Double Monk', department: 'Men', category: 'Monks', price: 310, color: 'Burnished Cognac', material: 'Italian calfskin', construction: '270° Goodyear Welt', sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12'], image: img('photo-1543163521-1bf539c55dd2'), tag: 'Shoemakers Pick', description: 'A distinctive double monk with burnished edges and a balanced, elongated last.' },
-    { id: 'GM-09', name: 'Savoy Penny Loafer', department: 'Men', category: 'Loafers', price: 265, color: 'Racing Green Calf', material: 'Full-grain calfskin', construction: 'Hand-stitched apron', sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12'], image: img('photo-1531310197839-ccf54634509e'), tag: 'New Season', description: 'An easy, refined penny loafer with a supple leather lining and timeless profile.' },
-    { id: 'GM-12', name: 'Windsor Wingtip Derby', department: 'Men', category: 'Derbies', price: 285, color: 'Walnut Pebble Grain', material: 'Pebble-grain calfskin', construction: 'Storm welt leather sole', sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13'], image: img('photo-1614252369475-531037d6bbd9'), tag: 'Classic', description: 'A traditional wingtip Derby with brogue detailing and a durable oak-bark sole.' },
-    { id: 'GW-11', name: 'Saddle Calf Slingback', department: 'Women', category: 'Heels', price: 245, oldPrice: 275, color: 'Warm Saddle', material: 'Soft kidskin lining', construction: 'Cushioned leather footbed', sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'], image: img('photo-1543163521-1bf539c55dd2'), tag: 'Bestseller', description: 'A sculptural block heel with a secure slingback and softly cushioned lining.' },
-    { id: 'GW-14', name: 'Oxblood Leather Loafer', department: 'Women', category: 'Loafers', price: 220, color: 'Deep Oxblood', material: 'Polished calf leather', construction: 'Flexible leather sole', sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'], image: img('photo-1531310197839-ccf54634509e'), tag: 'New', description: 'A tailored everyday loafer with a clean apron and a rich oxblood finish.' },
-    { id: 'GW-18', name: 'The Kensington Pump', department: 'Women', category: 'Pumps', price: 235, color: 'Black Calf', material: 'Full-grain calfskin', construction: 'Leather sole', sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40'], image: img('photo-1560343090-f0409e92791a'), tag: 'Signature', description: 'A pointed pump with a graceful heel and a quietly confident silhouette.' },
-    { id: 'GW-21', name: 'Sunday Leather Flat', department: 'Women', category: 'Flats', price: 175, color: 'Cream Nappa', material: 'Supple nappa leather', construction: 'Padded leather insole', sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'], image: img('photo-1515347619252-60a4bf4fff4f'), tag: 'Everyday', description: 'A soft leather flat designed for effortless movement from morning to evening.' },
-    { id: 'GK-02', name: 'Junior Heritage Brogue', department: 'Kids', category: 'Boys Formal', price: 125, color: 'Chestnut Calf', material: 'Soft full-grain leather', construction: 'Flexible Blake stitch', sizes: ['UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2', 'UK 3'], image: img('photo-1514989940723-e8e51635b782'), tag: 'Ceremony', description: 'A miniature heritage brogue with a flexible sole and soft breathable lining.' },
-    { id: 'GK-05', name: 'Little Mary Jane', department: 'Kids', category: 'Girls Formal', price: 110, color: 'Black Patent', material: 'Soft leather upper', construction: 'Flexible rubber sole', sizes: ['UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2'], image: img('photo-1519238263530-99bdd11df2ea'), tag: 'Bestseller', description: 'A polished Mary Jane with an adjustable strap and comfort-first construction.' },
-    { id: 'GK-08', name: 'School Day Classic', department: 'Kids', category: 'School Shoes', price: 95, color: 'Polished Black', material: 'Easy-care leather', construction: 'Hard-wearing flexible sole', sizes: ['UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2', 'UK 3'], image: img('photo-1514989940723-e8e51635b782'), tag: 'School Edit', description: 'A dependable school shoe built for busy days, easy care and growing feet.' },
-    { id: 'GK-12', name: 'Little Weekend Sandal', department: 'Kids', category: 'Sandals', price: 75, color: 'Tan Leather', material: 'Soft leather', construction: 'Lightweight cushioned sole', sizes: ['UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1'], image: img('photo-1514989940723-e8e51635b782'), tag: 'Summer', description: 'A comfortable open sandal with adjustable straps for little adventures.' }
-]);
+const baseProducts = [
+  {
+    id: 'GM-01',
+    name: 'Lahore Wholecut Oxford',
+    department: 'Men',
+    category: 'Oxfords',
+    price: 295,
+    oldPrice: 345,
+    color: 'Black Box Calf',
+    material: 'Full-grain box calfskin',
+    construction: '360° Goodyear Storm Welt',
+    sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13'],
+    image: img('photo-1614252235316-8c857d38b5f4'),
+    tag: 'Bestseller',
+    description:
+      'A considered wholecut Oxford, cut from a single piece of premium calfskin and finished by hand.',
+  },
+  {
+    id: 'GM-04',
+    name: 'Multan Double Monk',
+    department: 'Men',
+    category: 'Monks',
+    price: 310,
+    color: 'Burnished Cognac',
+    material: 'Italian calfskin',
+    construction: '270° Goodyear Welt',
+    sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12'],
+    image: img('photo-1543163521-1bf539c55dd2'),
+    tag: 'Shoemakers Pick',
+    description: 'A distinctive double monk with burnished edges and a balanced, elongated last.',
+  },
+  {
+    id: 'GM-09',
+    name: 'Savoy Penny Loafer',
+    department: 'Men',
+    category: 'Loafers',
+    price: 265,
+    color: 'Racing Green Calf',
+    material: 'Full-grain calfskin',
+    construction: 'Hand-stitched apron',
+    sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12'],
+    image: img('photo-1531310197839-ccf54634509e'),
+    tag: 'New Season',
+    description: 'An easy, refined penny loafer with a supple leather lining and timeless profile.',
+  },
+  {
+    id: 'GM-12',
+    name: 'Windsor Wingtip Derby',
+    department: 'Men',
+    category: 'Derbies',
+    price: 285,
+    color: 'Walnut Pebble Grain',
+    material: 'Pebble-grain calfskin',
+    construction: 'Storm welt leather sole',
+    sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13'],
+    image: img('photo-1614252369475-531037d6bbd9'),
+    tag: 'Classic',
+    description: 'A traditional wingtip Derby with brogue detailing and a durable oak-bark sole.',
+  },
+  {
+    id: 'GW-11',
+    name: 'Saddle Calf Slingback',
+    department: 'Women',
+    category: 'Heels',
+    price: 245,
+    oldPrice: 275,
+    color: 'Warm Saddle',
+    material: 'Soft kidskin lining',
+    construction: 'Cushioned leather footbed',
+    sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'],
+    image: img('photo-1543163521-1bf539c55dd2'),
+    tag: 'Bestseller',
+    description: 'A sculptural block heel with a secure slingback and softly cushioned lining.',
+  },
+  {
+    id: 'GW-14',
+    name: 'Oxblood Leather Loafer',
+    department: 'Women',
+    category: 'Loafers',
+    price: 220,
+    color: 'Deep Oxblood',
+    material: 'Polished calf leather',
+    construction: 'Flexible leather sole',
+    sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'],
+    image: img('photo-1531310197839-ccf54634509e'),
+    tag: 'New',
+    description: 'A tailored everyday loafer with a clean apron and a rich oxblood finish.',
+  },
+  {
+    id: 'GW-18',
+    name: 'The Kensington Pump',
+    department: 'Women',
+    category: 'Pumps',
+    price: 235,
+    color: 'Black Calf',
+    material: 'Full-grain calfskin',
+    construction: 'Leather sole',
+    sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40'],
+    image: img('photo-1560343090-f0409e92791a'),
+    tag: 'Signature',
+    description: 'A pointed pump with a graceful heel and a quietly confident silhouette.',
+  },
+  {
+    id: 'GW-21',
+    name: 'Sunday Leather Flat',
+    department: 'Women',
+    category: 'Flats',
+    price: 175,
+    color: 'Cream Nappa',
+    material: 'Supple nappa leather',
+    construction: 'Padded leather insole',
+    sizes: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41'],
+    image: img('photo-1515347619252-60a4bf4fff4f'),
+    tag: 'Everyday',
+    description: 'A soft leather flat designed for effortless movement from morning to evening.',
+  },
+  {
+    id: 'GK-02',
+    name: 'Junior Heritage Brogue',
+    department: 'Kids',
+    category: 'Boys Formal',
+    price: 125,
+    color: 'Chestnut Calf',
+    material: 'Soft full-grain leather',
+    construction: 'Flexible Blake stitch',
+    sizes: ['UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2', 'UK 3'],
+    image: img('photo-1514989940723-e8e51635b782'),
+    tag: 'Ceremony',
+    description: 'A miniature heritage brogue with a flexible sole and soft breathable lining.',
+  },
+  {
+    id: 'GK-05',
+    name: 'Little Mary Jane',
+    department: 'Kids',
+    category: 'Girls Formal',
+    price: 110,
+    color: 'Black Patent',
+    material: 'Soft leather upper',
+    construction: 'Flexible rubber sole',
+    sizes: ['UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2'],
+    image: img('photo-1519238263530-99bdd11df2ea'),
+    tag: 'Bestseller',
+    description: 'A polished Mary Jane with an adjustable strap and comfort-first construction.',
+  },
+  {
+    id: 'GK-08',
+    name: 'School Day Classic',
+    department: 'Kids',
+    category: 'School Shoes',
+    price: 95,
+    color: 'Polished Black',
+    material: 'Easy-care leather',
+    construction: 'Hard-wearing flexible sole',
+    sizes: ['UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2', 'UK 3'],
+    image: img('photo-1514989940723-e8e51635b782'),
+    tag: 'School Edit',
+    description: 'A dependable school shoe built for busy days, easy care and growing feet.',
+  },
+  {
+    id: 'GK-12',
+    name: 'Little Weekend Sandal',
+    department: 'Kids',
+    category: 'Sandals',
+    price: 75,
+    color: 'Tan Leather',
+    material: 'Soft leather',
+    construction: 'Lightweight cushioned sole',
+    sizes: ['UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1'],
+    image: img('photo-1514989940723-e8e51635b782'),
+    tag: 'Summer',
+    description: 'A comfortable open sandal with adjustable straps for little adventures.',
+  },
+];
 const catalogSeeds = [
-  ['Men', 'Oxfords', 'Oxford', 'photo-1614252235316-8c857d38b5f4', 'photo-1614252369475-531037d6bbd9'],
-  ['Men', 'Derbies', 'Derby', 'photo-1614252369475-531037d6bbd9', 'photo-1531310197839-ccf54634509e'],
+  [
+    'Men',
+    'Oxfords',
+    'Oxford',
+    'photo-1614252235316-8c857d38b5f4',
+    'photo-1614252369475-531037d6bbd9',
+  ],
+  [
+    'Men',
+    'Derbies',
+    'Derby',
+    'photo-1614252369475-531037d6bbd9',
+    'photo-1531310197839-ccf54634509e',
+  ],
   ['Men', 'Loafers', 'Loafer', 'photo-1531310197839-ccf54634509e', 'photo-1543163521-1bf539c55dd2'],
-  ['Men', 'Monks', 'Monk Strap', 'photo-1543163521-1bf539c55dd2', 'photo-1614252235316-8c857d38b5f4'],
-  ['Men', 'Boots', 'Leather Boot', 'photo-1614252235316-8c857d38b5f4', 'photo-1614252369475-531037d6bbd9'],
-  ['Women', 'Heels', 'Block Heel', 'photo-1560343090-f0409e92791a', 'photo-1543163521-1bf539c55dd2'],
-  ['Women', 'Flats', 'Leather Flat', 'photo-1515347619252-60a4bf4fff4f', 'photo-1560343090-f0409e92791a'],
-  ['Women', 'Loafers', 'Penny Loafer', 'photo-1531310197839-ccf54634509e', 'photo-1515347619252-60a4bf4fff4f'],
-  ['Women', 'Pumps', 'Pointed Pump', 'photo-1543163521-1bf539c55dd2', 'photo-1560343090-f0409e92791a'],
-  ['Women', 'Sandals', 'Leather Sandal', 'photo-1515347619252-60a4bf4fff4f', 'photo-1543163521-1bf539c55dd2'],
-  ['Kids', 'Boys Formal', 'Junior Brogue', 'photo-1514989940723-e8e51635b782', 'photo-1519238263530-99bdd11df2ea'],
-  ['Kids', 'Girls Formal', 'Mary Jane', 'photo-1519238263530-99bdd11df2ea', 'photo-1514989940723-e8e51635b782'],
-  ['Kids', 'School Shoes', 'School Shoe', 'photo-1514989940723-e8e51635b782', 'photo-1519238263530-99bdd11df2ea'],
-  ['Kids', 'Sandals', 'Junior Sandal', 'photo-1519238263530-99bdd11df2ea', 'photo-1514989940723-e8e51635b782'],
-  ['Men', 'Sportswear', 'Performance Sneaker', 'photo-1542291026-7eec264c27ff', 'photo-1614252369475-531037d6bbd9'],
-  ['Women', 'Occasion', 'Evening Occasion Heel', 'photo-1560343090-f0409e92791a', 'photo-1543163521-1bf539c55dd2'],
-  ['Kids', 'Other', 'Everyday Clog', 'photo-1514989940723-e8e51635b782', 'photo-1519238263530-99bdd11df2ea'],
+  [
+    'Men',
+    'Monks',
+    'Monk Strap',
+    'photo-1543163521-1bf539c55dd2',
+    'photo-1614252235316-8c857d38b5f4',
+  ],
+  [
+    'Men',
+    'Boots',
+    'Leather Boot',
+    'photo-1614252235316-8c857d38b5f4',
+    'photo-1614252369475-531037d6bbd9',
+  ],
+  [
+    'Women',
+    'Heels',
+    'Block Heel',
+    'photo-1560343090-f0409e92791a',
+    'photo-1543163521-1bf539c55dd2',
+  ],
+  [
+    'Women',
+    'Flats',
+    'Leather Flat',
+    'photo-1515347619252-60a4bf4fff4f',
+    'photo-1560343090-f0409e92791a',
+  ],
+  [
+    'Women',
+    'Loafers',
+    'Penny Loafer',
+    'photo-1531310197839-ccf54634509e',
+    'photo-1515347619252-60a4bf4fff4f',
+  ],
+  [
+    'Women',
+    'Pumps',
+    'Pointed Pump',
+    'photo-1543163521-1bf539c55dd2',
+    'photo-1560343090-f0409e92791a',
+  ],
+  [
+    'Women',
+    'Sandals',
+    'Leather Sandal',
+    'photo-1515347619252-60a4bf4fff4f',
+    'photo-1543163521-1bf539c55dd2',
+  ],
+  [
+    'Kids',
+    'Boys Formal',
+    'Junior Brogue',
+    'photo-1514989940723-e8e51635b782',
+    'photo-1519238263530-99bdd11df2ea',
+  ],
+  [
+    'Kids',
+    'Girls Formal',
+    'Mary Jane',
+    'photo-1519238263530-99bdd11df2ea',
+    'photo-1514989940723-e8e51635b782',
+  ],
+  [
+    'Kids',
+    'School Shoes',
+    'School Shoe',
+    'photo-1514989940723-e8e51635b782',
+    'photo-1519238263530-99bdd11df2ea',
+  ],
+  [
+    'Kids',
+    'Sandals',
+    'Junior Sandal',
+    'photo-1519238263530-99bdd11df2ea',
+    'photo-1514989940723-e8e51635b782',
+  ],
+  [
+    'Men',
+    'Sportswear',
+    'Performance Sneaker',
+    'photo-1542291026-7eec264c27ff',
+    'photo-1614252369475-531037d6bbd9',
+  ],
+  [
+    'Women',
+    'Occasion',
+    'Evening Occasion Heel',
+    'photo-1560343090-f0409e92791a',
+    'photo-1543163521-1bf539c55dd2',
+  ],
+  [
+    'Kids',
+    'Other',
+    'Everyday Clog',
+    'photo-1514989940723-e8e51635b782',
+    'photo-1519238263530-99bdd11df2ea',
+  ],
 ];
 const generatedProducts = Array.from({ length: 18 }, (_, index) => {
-  const [department, category, style, primary, secondary] = catalogSeeds[index % catalogSeeds.length];
-  const materials = ['Full-grain leather','Suede leather','Nappa leather','Pebble-grain leather','Soft leather lining'];
-  const tones = ['Classic Black','Burnished Tan','Deep Oxblood','Warm Cognac','Stone Taupe','Midnight Brown'];
-  const suffix = ['Heritage','Signature','Regent','Classic','Modern','Crown','Essential'][index % 7];
-  const prefix = department === 'Kids' ? 'Little' : ['Lahore','Royal','Crescent','Regent','Heritage','Sultan'][index % 6];
+  const [department, category, style, primary, secondary] =
+    catalogSeeds[index % catalogSeeds.length];
+  const materials = [
+    'Full-grain leather',
+    'Suede leather',
+    'Nappa leather',
+    'Pebble-grain leather',
+    'Soft leather lining',
+  ];
+  const tones = [
+    'Classic Black',
+    'Burnished Tan',
+    'Deep Oxblood',
+    'Warm Cognac',
+    'Stone Taupe',
+    'Midnight Brown',
+  ];
+  const suffix = ['Heritage', 'Signature', 'Regent', 'Classic', 'Modern', 'Crown', 'Essential'][
+    index % 7
+  ];
+  const prefix =
+    department === 'Kids'
+      ? 'Little'
+      : ['Lahore', 'Royal', 'Crescent', 'Regent', 'Heritage', 'Sultan'][index % 6];
   const season = index % 3 === 0 ? 'Summer' : index % 3 === 1 ? 'Winter' : 'All Season';
-  const sizes = department === 'Women' ? ['EU 36','EU 37','EU 38','EU 39','EU 40','EU 41'] : department === 'Kids' ? ['UK 10','UK 11','UK 12','UK 13','UK 1','UK 2','UK 3'] : ['UK 6','UK 7','UK 8','UK 9','UK 10','UK 11','UK 12'];
-  return { id: `GM-${String(index + 20).padStart(3,'0')}`, name: `${prefix} ${suffix} ${style}`, department, category, price: department === 'Kids' ? 85 + (index % 5) * 12 : 175 + (index % 8) * 18, color: tones[index % tones.length], material: materials[index % materials.length], construction: index % 2 ? 'Flexible stitched sole' : 'Hand-finished welt construction', sizes, image: img(primary), secondaryImage: img(secondary), tag: index % 4 === 0 ? 'New Arrival' : index % 5 === 0 ? 'Bestseller' : 'Signature', description: `A ${style.toLowerCase()} designed for lasting comfort, refined everyday style and versatile wear. Made with carefully selected ${materials[index % materials.length].toLowerCase()} and a considered finish.`, season };
+  const sizes =
+    department === 'Women'
+      ? ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41']
+      : department === 'Kids'
+        ? ['UK 10', 'UK 11', 'UK 12', 'UK 13', 'UK 1', 'UK 2', 'UK 3']
+        : ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12'];
+  return {
+    id: `GM-${String(index + 20).padStart(3, '0')}`,
+    name: `${prefix} ${suffix} ${style}`,
+    department,
+    category,
+    price: department === 'Kids' ? 85 + (index % 5) * 12 : 175 + (index % 8) * 18,
+    color: tones[index % tones.length],
+    material: materials[index % materials.length],
+    construction: index % 2 ? 'Flexible stitched sole' : 'Hand-finished welt construction',
+    sizes,
+    image: img(primary),
+    secondaryImage: img(secondary),
+    tag: index % 4 === 0 ? 'New Arrival' : index % 5 === 0 ? 'Bestseller' : 'Signature',
+    description: `A ${style.toLowerCase()} designed for lasting comfort, refined everyday style and versatile wear. Made with carefully selected ${materials[index % materials.length].toLowerCase()} and a considered finish.`,
+    season,
+  };
 });
-const catalogPrices = [12999, 18499, 22499, 15999, 27999, 11999, 9999, 21499, 17499, 13499, 8499, 7499, 3499, 6999, 24999, 19999, 14999, 28999, 31999, 10999, 23999, 8999, 16499, 29999, 33999, 12499, 19499, 26999];
-export const products = [...baseProducts, ...generatedProducts].map((product, index) => ({ ...product, price: catalogPrices[index % catalogPrices.length], oldPrice: product.oldPrice ? Math.round(catalogPrices[index % catalogPrices.length] * 1.12) : undefined, secondaryImage: product.secondaryImage || (index % 2 ? img('photo-1543163521-1bf539c55dd2', 900) : img('photo-1614252369475-531037d6bbd9', 900)), season: product.season || (index % 2 ? 'Summer' : 'Winter'), subCategory: product.subCategory || inferSubcategory(product) }));
-export const departments = [{ name: 'Men', count: '24 styles', desc: 'Wholecut Oxfords, double monk straps and brogue Derbies.', image: images.departments.men, cta: "Explore Men's" }, { name: 'Women', count: '18 styles', desc: 'Structured block heels, oxblood loafers and slingback pumps.', image: images.departments.women, cta: "Explore Women's" }, { name: 'Kids', count: '12 styles', desc: 'Supple leather brogues, Mary Janes and ceremonial loafers.', image: images.departments.kids, cta: "Explore Kids'" }];
+const catalogPrices = [
+  12999, 18499, 22499, 15999, 27999, 11999, 9999, 21499, 17499, 13499, 8499, 7499, 3499, 6999,
+  24999, 19999, 14999, 28999, 31999, 10999, 23999, 8999, 16499, 29999, 33999, 12499, 19499, 26999,
+];
+export const products = [...baseProducts, ...generatedProducts].map((product, index) => ({
+  ...product,
+  price: catalogPrices[index % catalogPrices.length],
+  oldPrice: product.oldPrice
+    ? Math.round(catalogPrices[index % catalogPrices.length] * 1.12)
+    : undefined,
+  secondaryImage:
+    product.secondaryImage ||
+    (index % 2
+      ? img('photo-1543163521-1bf539c55dd2', 900)
+      : img('photo-1614252369475-531037d6bbd9', 900)),
+  season: product.season || (index % 2 ? 'Summer' : 'Winter'),
+  subCategory: product.subCategory || inferSubcategory(product),
+}));
+export const departments = [
+  {
+    name: 'Men',
+    count: '24 styles',
+    desc: 'Wholecut Oxfords, double monk straps and brogue Derbies.',
+    image: images.departments.men,
+    cta: "Explore Men's",
+  },
+  {
+    name: 'Women',
+    count: '18 styles',
+    desc: 'Structured block heels, oxblood loafers and slingback pumps.',
+    image: images.departments.women,
+    cta: "Explore Women's",
+  },
+  {
+    name: 'Kids',
+    count: '12 styles',
+    desc: 'Supple leather brogues, Mary Janes and ceremonial loafers.',
+    image: images.departments.kids,
+    cta: "Explore Kids'",
+  },
+];

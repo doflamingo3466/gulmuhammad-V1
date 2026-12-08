@@ -26,7 +26,10 @@ export function drawBrandHeader(doc, subtitle, reference) {
   doc.setTextColor(43, 12, 25);
 }
 
-export function addPdfFooter(doc, note = 'Gul Muhammad Shoemakers - Crafted with care. Made to be worn.') {
+export function addPdfFooter(
+  doc,
+  note = 'Gul Muhammad Shoemakers - Crafted with care. Made to be worn.',
+) {
   const width = doc.internal.pageSize.getWidth();
   const height = doc.internal.pageSize.getHeight();
   doc.setDrawColor(225, 215, 208);
@@ -39,4 +42,7 @@ export function addPdfFooter(doc, note = 'Gul Muhammad Shoemakers - Crafted with
 }
 
 export const pdfMoney = value => `PKR ${Number(value || 0).toLocaleString('en-PK')}`;
-export const pdfDate = value => value ? new Date(value).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not recorded';
+export const pdfDate = value =>
+  value
+    ? new Date(value).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' })
+    : 'Not recorded';

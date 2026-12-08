@@ -32,65 +32,267 @@ const SiteContentAdmin = lazy(() => import('./admin/SiteContentAdmin.jsx'));
 import './styles/main.css';
 import { useEffect, useState } from 'react';
 
-function NotFound() { return <main className="not-found-page"><span className="eyebrow">GUL MUHAMMAD SHOEMAKERS</span><p className="not-found-code">404</p><h1>This page has wandered off.</h1><p>The page you are looking for may have moved or no longer exists.</p><a className="btn btn-dark" href="/">Return to the storefront ↗</a></main>; }
+function NotFound() {
+  return (
+    <main className="not-found-page">
+      <span className="eyebrow">GUL MUHAMMAD SHOEMAKERS</span>
+      <p className="not-found-code">404</p>
+      <h1>This page has wandered off.</h1>
+      <p>The page you are looking for may have moved or no longer exists.</p>
+      <a className="btn btn-dark" href="/">
+        Return to the storefront ↗
+      </a>
+    </main>
+  );
+}
 
 // Apply the saved storefront theme before the first paint, including direct admin routes.
 if (typeof window !== 'undefined') {
   let savedTheme = 'system';
-  try { savedTheme = window.localStorage.getItem('gm-theme-mode-v18') || 'system'; } catch { /* Storage may be disabled. */ }
-  document.documentElement.dataset.theme = savedTheme === 'system' ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : savedTheme;
+  try {
+    savedTheme = window.localStorage.getItem('gm-theme-mode-v18') || 'system';
+  } catch {
+    /* Storage may be disabled. */
+  }
+  document.documentElement.dataset.theme =
+    savedTheme === 'system'
+      ? window.matchMedia?.('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light'
+      : savedTheme;
 }
 function AdminGuard({ children }) {
-    const { adminSession } = useStore();
-    React.useEffect(() => { let tag = document.querySelector('meta[name="robots"]'); if (!tag) { tag = document.createElement('meta'); tag.name = 'robots'; document.head.appendChild(tag); } tag.content = 'noindex, nofollow'; return () => { if (tag) tag.remove(); }; }, []);
-    return adminSession?.role === 'admin' ? children : <Navigate to="/admin/login" replace/>;
+  const { adminSession } = useStore();
+  React.useEffect(() => {
+    let tag = document.querySelector('meta[name="robots"]');
+    if (!tag) {
+      tag = document.createElement('meta');
+      tag.name = 'robots';
+      document.head.appendChild(tag);
+    }
+    tag.content = 'noindex, nofollow';
+    return () => {
+      if (tag) tag.remove();
+    };
+  }, []);
+  return adminSession?.role === 'admin' ? children : <Navigate to="/admin/login" replace />;
 }
 function ToastHost() {
   const [toast, setToast] = useState(null);
-  useEffect(() => { const show = event => { setToast(event.detail); window.clearTimeout(show.timer); show.timer = window.setTimeout(() => setToast(null), 3600); }; window.addEventListener('gm:toast', show); return () => window.removeEventListener('gm:toast', show); }, []);
-  return toast ? <div className={`gm-toast gm-toast-${toast.type}`} role="status" aria-live="polite">{toast.message}<button type="button" aria-label="Dismiss notification" onClick={() => setToast(null)}>×</button></div> : null;
+  useEffect(() => {
+    const show = event => {
+      setToast(event.detail);
+      window.clearTimeout(show.timer);
+      show.timer = window.setTimeout(() => setToast(null), 3600);
+    };
+    window.addEventListener('gm:toast', show);
+    return () => window.removeEventListener('gm:toast', show);
+  }, []);
+  return toast ? (
+    <div className={`gm-toast gm-toast-${toast.type}`} role="status" aria-live="polite">
+      {toast.message}
+      <button type="button" aria-label="Dismiss notification" onClick={() => setToast(null)}>
+        ×
+      </button>
+    </div>
+  ) : null;
 }
 function StoreRoutes() {
-    return <><ToastHost/><Suspense fallback={<div className="wrap" role="status" aria-live="polite">Loading…</div>}><Routes>
-    <Route path="/" element={<SiteLayout><Home /></SiteLayout>}/>
-    <Route path="/collections/:department" element={<SiteLayout><Collection /></SiteLayout>}/>
-    <Route path="/product/:id" element={<SiteLayout><Product /></SiteLayout>}/>
-    <Route path="/bag" element={<SiteLayout><Bag /></SiteLayout>}/>
-    <Route path="/account" element={<SiteLayout><Account /></SiteLayout>}/>
-    <Route path="/forgot-password" element={<SiteLayout><ForgotPassword /></SiteLayout>}/>
-    <Route path="/checkout" element={<SiteLayout><Checkout /></SiteLayout>}/>
-    <Route path="/order-confirmation/:id" element={<SiteLayout><Confirmation /></SiteLayout>}/>
-    <Route path="/about" element={<SiteLayout><About /></SiteLayout>}/>
-    <Route path="/sale" element={<SiteLayout><Sale /></SiteLayout>}/>
-    <Route path="/contact" element={<SiteLayout><Contact /></SiteLayout>}/>
-    <Route path="/delivery" element={<SiteLayout><StorePolicy type="delivery" /></SiteLayout>}/>
-    <Route path="/returns" element={<SiteLayout><StorePolicy type="returns" /></SiteLayout>}/>
-    <Route path="/policies" element={<SiteLayout><StorePolicy /></SiteLayout>}/>
-    <Route path="/reviews" element={<SiteLayout><Reviews /></SiteLayout>}/>
-    <Route path="/craft" element={<SiteLayout><Craftsmanship /></SiteLayout>}/>
-    <Route path="/journal" element={<SiteLayout><About /></SiteLayout>}/>
-    <Route path="/care" element={<SiteLayout><ShoeCare /></SiteLayout>}/>
-    <Route path="/size-guide" element={<SiteLayout><SizeGuide /></SiteLayout>}/>
+  return (
+    <>
+      <ToastHost />
+      <Suspense
+        fallback={
+          <div className="wrap" role="status" aria-live="polite">
+            Loading…
+          </div>
+        }
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <SiteLayout>
+                <Home />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/collections/:department"
+            element={
+              <SiteLayout>
+                <Collection />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/product/:id"
+            element={
+              <SiteLayout>
+                <Product />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/bag"
+            element={
+              <SiteLayout>
+                <Bag />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/account"
+            element={
+              <SiteLayout>
+                <Account />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <SiteLayout>
+                <ForgotPassword />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <SiteLayout>
+                <Checkout />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/order-confirmation/:id"
+            element={
+              <SiteLayout>
+                <Confirmation />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/about"
+            element={
+              <SiteLayout>
+                <About />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/sale"
+            element={
+              <SiteLayout>
+                <Sale />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <SiteLayout>
+                <Contact />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/delivery"
+            element={
+              <SiteLayout>
+                <StorePolicy type="delivery" />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/returns"
+            element={
+              <SiteLayout>
+                <StorePolicy type="returns" />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/policies"
+            element={
+              <SiteLayout>
+                <StorePolicy />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/reviews"
+            element={
+              <SiteLayout>
+                <Reviews />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/craft"
+            element={
+              <SiteLayout>
+                <Craftsmanship />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/journal"
+            element={
+              <SiteLayout>
+                <About />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/care"
+            element={
+              <SiteLayout>
+                <ShoeCare />
+              </SiteLayout>
+            }
+          />
+          <Route
+            path="/size-guide"
+            element={
+              <SiteLayout>
+                <SizeGuide />
+              </SiteLayout>
+            }
+          />
 
-    <Route path="/admin/login" element={<AdminLogin />}/>
-    <Route path="/admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>
-      <Route index element={<Dashboard />}/>
-      <Route path="products" element={<ProductsAdmin />}/>
-      <Route path="orders" element={<OrdersAdmin />}/>
-      <Route path="customers" element={<CustomersAdmin />}/>
-      <Route path="coupons" element={<CouponsAdmin />}/>
-      <Route path="messages" element={<MessagesAdmin />}/>
-      <Route path="reviews" element={<ReviewsAdmin />}/>
-      <Route path="website" element={<SiteContentAdmin />}/>
-    </Route>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin"
+            element={
+              <AdminGuard>
+                <AdminLayout />
+              </AdminGuard>
+            }
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<ProductsAdmin />} />
+            <Route path="orders" element={<OrdersAdmin />} />
+            <Route path="customers" element={<CustomersAdmin />} />
+            <Route path="coupons" element={<CouponsAdmin />} />
+            <Route path="messages" element={<MessagesAdmin />} />
+            <Route path="reviews" element={<ReviewsAdmin />} />
+            <Route path="website" element={<SiteContentAdmin />} />
+          </Route>
 
-    <Route path="*" element={<NotFound />}/>
-  </Routes></Suspense></>;
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </>
+  );
 }
-createRoot(document.getElementById('root')).render(<React.StrictMode>
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
     <StoreProvider>
       <BrowserRouter>
         <StoreRoutes />
       </BrowserRouter>
     </StoreProvider>
-  </React.StrictMode>);
+  </React.StrictMode>,
+);
