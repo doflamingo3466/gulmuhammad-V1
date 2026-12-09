@@ -145,7 +145,7 @@ export default function Header() {
                   <b>
                     Crafted with intention.
                     <br />
-                    Worn with distinction.
+                    Worn with Distinction.
                   </b>
                   <small>DISCOVER THE SHOEMAKERS</small>
                 </div>
