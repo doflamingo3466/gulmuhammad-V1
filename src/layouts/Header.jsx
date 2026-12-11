@@ -102,7 +102,14 @@ export default function Header() {
         </button>
 
         <Link to="/" className="brand" onClick={closeMenu}>
-          <img src="/assets/gul-muhammad-symbol-dark.png" alt="Gul Muhammad Shoemakers logo" />
+          <img
+            src={
+              theme === 'dark'
+                ? '/assets/gul-muhammad-symbol-light.png'
+                : '/assets/gul-muhammad-symbol-dark.png'
+            }
+            alt="Gul Muhammad Shoemakers logo"
+          />
           <span>
             GUL MUHAMMAD<small>SHOEMAKERS · EST. 1968</small>
           </span>
