@@ -13,7 +13,7 @@ const images = {
       'https://img.magnific.com/free-photo/close-up-cobbler-working-with-leather-textile_171337-12258.jpg?semt=ais_hybrid&w=740&q=80',
     women:
       'https://www.rolfordleather.com/cdn/shop/articles/rolford-leather-merchants-northampton-hero-44.jpg?v=1734713264',
-    kids: 'https://static.markaz.app/pakistan/products/1598-37-MZ1598203463TEWHHB-768751001-product-1.webp',
+    kids: 'https://cdn.shopify.com/s/files/1/0298/7956/6476/files/Children_s_biker_jackets_and_accessories.png?v=1775556945',
   },
   craftsmanship:
     'https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=1300&q=85',
