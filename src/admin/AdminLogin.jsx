@@ -23,7 +23,7 @@ export default function AdminLogin() {
             } else notify('Invalid administrator credentials.', 'error');
           }}
         >
-          <label>
+          <label className="ad">
             Email
             <input
               type="email"
@@ -32,7 +32,7 @@ export default function AdminLogin() {
               onChange={e => setEmail(e.target.value)}
             />
           </label>
-          <label>
+          <label className="ad">
             Password
             <input
               type="password"
