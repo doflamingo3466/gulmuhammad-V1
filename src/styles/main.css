@@ -18,11 +18,8 @@
   box-sizing: border-box
 }
 
-label {
-  color: #000;
-}
 .ad{
-  color: #6b6b6b;
+  color: #575757;
 }
 
 body {
@@ -285,7 +282,7 @@ img {
 }
 
 .btn-light {
-  background: #f2e9e5;
+  background: #ffe8de;
   color: var(--burgundy)
 }
 
@@ -1415,6 +1412,7 @@ img {
   font-size: 10px;
   font-weight: 600
 }
+
 
 .auth-form input,
 .checkout-page input,
