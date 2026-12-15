@@ -31,6 +31,24 @@ export default function ProductsAdmin() {
   const [editing, setEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formError, setFormError] = useState('');
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const filteredProducts = db.products.filter(product => {
+    const query = catalogSearch.trim().toLowerCase();
+    const matchesText =
+      !query ||
+      String(product.id || '')
+        .toLowerCase()
+        .includes(query) ||
+      String(product.name || '')
+        .toLowerCase()
+        .includes(query);
+    const price = Number(product.price || 0);
+    const matchesMin = minPrice === '' || price >= Number(minPrice);
+    const matchesMax = maxPrice === '' || price <= Number(maxPrice);
+    return matchesText && matchesMin && matchesMax;
+  });
   function updateField(key, value) {
     setForm(current => ({
       ...current,
@@ -335,6 +353,53 @@ export default function ProductsAdmin() {
       <section className="admin-panel table-panel">
         <div className="panel-heading">
           <h2>Active Footwear Catalog</h2>
+          <span className="admin-count">
+            {filteredProducts.length} / {db.products.length} PRODUCTS
+          </span>
+        </div>
+        <div className="admin-form-grid catalog-filter-grid">
+          <label className="span-2">
+            Find by product name or SKU
+            <input
+              type="search"
+              value={catalogSearch}
+              onChange={event => setCatalogSearch(event.target.value)}
+              placeholder="Search name or SKU, e.g. GM-101"
+            />
+          </label>
+          <label>
+            Minimum price (PKR)
+            <input
+              type="number"
+              min="0"
+              value={minPrice}
+              onChange={event => setMinPrice(event.target.value)}
+              placeholder="No minimum"
+            />
+          </label>
+          <label>
+            Maximum price (PKR)
+            <input
+              type="number"
+              min="0"
+              value={maxPrice}
+              onChange={event => setMaxPrice(event.target.value)}
+              placeholder="No maximum"
+            />
+          </label>
+          <div className="admin-form-actions">
+            <button
+              type="button"
+              className="btn btn-light"
+              onClick={() => {
+                setCatalogSearch('');
+                setMinPrice('');
+                setMaxPrice('');
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
         </div>
         <div className="table-scroll">
           <table>
@@ -352,7 +417,7 @@ export default function ProductsAdmin() {
               </tr>
             </thead>
             <tbody>
-              {db.products.map(p => (
+              {filteredProducts.map(p => (
                 <tr key={p.id}>
                   <td>{p.id}</td>
                   <td>
@@ -405,6 +470,11 @@ export default function ProductsAdmin() {
               ))}
             </tbody>
           </table>
+          {filteredProducts.length === 0 && (
+            <p className="form-hint" role="status">
+              No products match these filters.
+            </p>
+          )}
         </div>
       </section>
     </div>

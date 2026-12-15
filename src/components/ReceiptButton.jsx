@@ -66,39 +66,48 @@ export default function ReceiptButton({ order }) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(43, 12, 25);
-      lines.forEach((line, index) =>
-        doc.text(String(line || '-'), x, top + 7 + index * 5, { maxWidth: 78 }),
-      );
+      let lineCount = 0;
+      lines.forEach(line => {
+        const wrapped = doc.splitTextToSize(String(line || '-'), 78);
+        doc.text(wrapped, x, top + 7 + lineCount * 4.2);
+        lineCount += wrapped.length;
+      });
+      return 7 + lineCount * 4.2;
     };
-    section('Customer details', 16, y, [
-      order.name || 'Customer',
-      order.email || '',
-      order.phone || '',
-    ]);
-    section('Delivery details', 111, y, [
-      order.address || 'Address not provided',
-      [order.city, order.postalCode].filter(Boolean).join(' | '),
-      'Pakistan',
-    ]);
-    y += 29;
-    section('Payment information', 16, y, [
-      order.paymentMethod || 'Not specified',
-      `Payment status: ${
-        order.paymentStatus ||
-        (String(order.paymentMethod || '')
-          .toLowerCase()
-          .includes('cash')
-          ? 'Payable on delivery'
-          : 'Awaiting payment confirmation')
-      }`,
-      `Receipt generated: ${new Date().toLocaleString('en-PK')}`,
-    ]);
-    section('Delivery progress', 111, y, [
-      status === 'Cancelled' ? 'This order has been cancelled.' : `Current stage: ${status}`,
-      status === 'Delivered' ? 'Delivery completed.' : 'Status reflects the latest admin update.',
-      'For assistance, contact the store.',
-    ]);
-    y += 29;
+    const firstRowHeight = Math.max(
+      section('Customer details', 16, y, [
+        order.name || 'Customer',
+        order.email || '',
+        order.phone || '',
+      ]),
+      section('Delivery details', 111, y, [
+        order.address || 'Address not provided',
+        [order.city, order.postalCode].filter(Boolean).join(' | '),
+        'Pakistan',
+      ]),
+    );
+    y += firstRowHeight + 7;
+
+    const secondRowHeight = Math.max(
+      section('Payment information', 16, y, [
+        order.paymentMethod || 'Not specified',
+        `Payment status: ${
+          order.paymentStatus ||
+          (String(order.paymentMethod || '')
+            .toLowerCase()
+            .includes('cash')
+            ? 'Payable on delivery'
+            : 'Awaiting payment confirmation')
+        }`,
+        `Receipt generated: ${new Date().toLocaleString('en-PK')}`,
+      ]),
+      section('Delivery progress', 111, y, [
+        status === 'Cancelled' ? 'This order has been cancelled.' : `Current stage: ${status}`,
+        status === 'Delivered' ? 'Delivery completed.' : 'Status reflects the latest admin update.',
+        'For assistance, contact the store.',
+      ]),
+    );
+    y += secondRowHeight + 7;
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
